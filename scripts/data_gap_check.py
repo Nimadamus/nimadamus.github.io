@@ -28,11 +28,16 @@ PATH = {"MLB": "baseball/mlb", "NBA": "basketball/nba", "NHL": "hockey/nhl", "NF
 MONTHS = {"MLB": range(3, 12), "NBA": [10, 11, 12, 1, 2, 3, 4, 5, 6, 7, 8, 9], "NHL": [10, 11, 12, 1, 2, 3, 4, 5, 6, 7, 8, 9],
           "NFL": [9, 10, 11, 12, 1, 2]}
 UA = "Mozilla/5.0 (data check)"
+THREADS = 8
+UNPARSED = []
 ALLSTAR = re.compile(r"all[- ]?stars?|^(afc|nfc|team .*|east|west|eastern|western|metro|metropolitan|central|atlantic|pacific|usa|canada|sweden|finland|"
                      r"world|europe|north america|american league|national league|rising stars?)$", re.I)
 # franchise renames: words ESPN may use -> words the database may use
 SAME = [{"raiders"}, {"chargers"}, {"rams"}, {"commanders", "redskins", "football team", "washington"},
-        {"guardians", "indians"}, {"athletics", "a's"}, {"coyotes", "utah", "mammoth", "hockey club"}]
+        {"guardians", "indians"}, {"athletics", "a's"}, {"coyotes", "utah", "mammoth", "hockey club"},
+        {"supersonics", "sonics", "thunder"}, {"expos", "nationals"}, {"thrashers", "jets"}, {"oilers", "titans"},
+        {"devil rays", "rays"}, {"bobcats", "hornets"}, {"pelicans", "hornets"}, {"ducks"}, {"colts"}, {"cardinals"},
+        {"patriots"}, {"nets"}, {"angels"}, {"marlins"}, {"grizzlies"}, {"clippers"}, {"kings"}]
 
 
 def get(url, tries=4):
@@ -90,6 +95,9 @@ def one_day(sport, d):
     out = []
     for ev in get(url).get("events", []):
         st = ev.get("season", {}).get("type")
+        if not ev.get("competitions"):  # some old ESPN events carry no box; record so nothing is silently dropped
+            UNPARSED.append({"sport": sport, "date": d.isoformat(), "id": ev.get("id"), "name": ev.get("name"), "type": st})
+            continue
         comp = ev["competitions"][0]
         stt = comp["status"]["type"]
         if st not in ((2, 3, 5) if sport == "NBA" else (2, 3)) or not stt.get("completed") or stt.get("name") in ("STATUS_CANCELED", "STATUS_POSTPONED", "STATUS_FORFEIT"):
@@ -107,7 +115,7 @@ def one_day(sport, d):
 def espn_games(sport, first, today):
     """Completed regular season and playoff games, one scoreboard call per day (ESPN no longer accepts date ranges)."""
     out = {}
-    with cf.ThreadPoolExecutor(8) as ex:
+    with cf.ThreadPoolExecutor(THREADS) as ex:
         for evs in ex.map(lambda d: one_day(sport, d), list(days(sport, first, today))):
             for g in evs:
                 out.setdefault(g["id"], g)
@@ -187,13 +195,17 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--from", dest="first", type=int, default=2016)
     ap.add_argument("--sports", default="MLB,NBA,NHL,NFL")
+    ap.add_argument("--threads", type=int, default=8)
     a = ap.parse_args()
+    global THREADS
+    THREADS = a.threads
     os.makedirs(a.out, exist_ok=True)
     con = sqlite3.connect(f"file:{a.db}?mode=ro", uri=True)
     today = dt.date.today() - dt.timedelta(days=1)
     report, lines, bad = {}, [], 0
     for sport in a.sports.split(","):
-        espn = espn_games(sport, a.first, today)
+        first_on_file = con.execute("SELECT MIN(date) FROM games WHERE sport=?", (sport,)).fetchone()[0][:10]
+        espn = [g for g in espn_games(sport, max(a.first, int(first_on_file[:4])), today) if g["date"] >= first_on_file]
         db = [r for r in db_games(con, sport, a.first) if r["date"] <= today.isoformat()]
         matched, missing, score_bad, extra = check(sport, espn, db)
         per = collections.defaultdict(lambda: collections.Counter())
@@ -228,7 +240,9 @@ def main():
             lines.append(f"   score {e['date']} {e['away']} at {e['home']}: ESPN {e['as']}-{e['hs']} vs db {d['as']}-{d['hs']} ({d['id']})")
         print(lines[-1] if len(lines) == 1 else "\n".join(l for l in lines if l.startswith(sport)), flush=True)
     stamp = dt.datetime.now().strftime("%Y-%m-%d %H:%M")
-    json.dump({"generated": stamp, "through": today.isoformat(), "sports": report}, open(os.path.join(a.out, "gap_report.json"), "w"), indent=1, default=str)
+    if UNPARSED:
+        lines.append(f"ESPN events with no box score (not checked): {len(UNPARSED)}; " + "; ".join(f"{u['sport']} {u['date']} {u['name']}" for u in UNPARSED[:20]))
+    json.dump({"generated": stamp, "through": today.isoformat(), "sports": report, "unparsed": UNPARSED}, open(os.path.join(a.out, "gap_report.json"), "w"), indent=1, default=str)
     open(os.path.join(a.out, "gap_summary.txt"), "w").write(f"Data gap check {stamp}, games through {today}\n" + "\n".join(lines) + "\n")
     print("\n".join(lines))
     sys.exit(1 if bad else 0)
