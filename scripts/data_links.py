@@ -57,7 +57,8 @@ def nhl_section():
             f"<p class=\"hubs\"><a class=\"all\" href=\"/{ntp.HUB}\">All 32 teams ranked</a> &middot; "
             f"<a class=\"all\" href=\"/{ntp.PL_HUB}\">Puck line records</a> &middot; "
             f"<a class=\"all\" href=\"/{ntp.HA_HUB}\">Home and road betting records</a> &middot; "
-            "<a class=\"all\" href=\"/nhl-back-to-back-records.html\">Back to back records</a></p>"
+            "<a class=\"all\" href=\"/nhl-back-to-back-records.html\">Back to back records</a> &middot; "
+            "<a class=\"all\" href=\"/nhl-rivalry-betting-history.html\">Rivalry betting history</a></p>"
             f"<ul>{items}</ul></section>")
 
 
