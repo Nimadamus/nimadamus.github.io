@@ -22,7 +22,8 @@ import nba_data_pages as btp  # noqa: E402
 PAGES = {"mlb.html": "mlb", "mlb-previews.html": "mlb", "mlb-records.html": "mlb", "records.html": "all",
          "nba.html": "nba", "nba-previews.html": "nba", "nba-records.html": "nba",
          "nhl.html": "nhl", "nhl-previews.html": "nhl", "nhl-records.html": "nhl", "nhl-betting-hub.html": "nhl",
-         "nhl-home-away-splits.html": "nhl", "nhl-team-trends.html": "nhl", "nhl-totals-trends.html": "nhl"}
+         "nhl-home-away-splits.html": "nhl", "nhl-team-trends.html": "nhl", "nhl-totals-trends.html": "nhl",
+         "nfl.html": "nfl", "nfl-records.html": "nfl"}
 START, END = "<!-- DATA-LINKS-START (scripts/data_links.py) -->", "<!-- DATA-LINKS-END -->"
 BLOCK_RE = re.compile(r"<!-- DATA-LINKS-START.*?<!-- DATA-LINKS-END -->\r?\n?", re.S)
 CSS = ("<style>.blp-data-links{box-sizing:border-box;max-width:880px;margin:36px auto;padding:20px 22px;border:1px solid rgba(255,255,255,.12);"
@@ -77,9 +78,20 @@ def nba_section():
             f"<ul>{items}</ul></section>")
 
 
+def nfl_section():
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import nfl_rivalry_pages as frp
+    items = "".join(f'<li><a href="/{frp.file_for(a, b)}">{frp.nick(a)} vs {frp.nick(b)}</a></li>' for a, b in frp.pairs())
+    return ("<section class=\"blp-data-links\" aria-label=\"NFL rivalry betting history\">"
+            "<h2>NFL division rivalry betting history</h2>"
+            "<p>Every regular season meeting between division rivals since 2016 at closing lines: straight up, against the spread, moneyline units and over/under.</p>"
+            f"<p class=\"hubs\"><a class=\"all\" href=\"/{frp.INDEX}\">All 48 NFL rivalries</a></p>"
+            f"<ul>{items}</ul></section>")
+
+
 def block(kind="mlb"):
-    parts = {"mlb": [mlb_section()], "nhl": [nhl_section()], "nba": [nba_section()],
-             "all": [mlb_section(), nhl_section(), nba_section()]}[kind]
+    parts = {"mlb": [mlb_section()], "nhl": [nhl_section()], "nba": [nba_section()], "nfl": [nfl_section()],
+             "all": [mlb_section(), nhl_section(), nba_section(), nfl_section()]}[kind]
     return f"\n{START}\n{CSS}\n" + "\n".join(parts) + f"\n{END}\n"
 
 
