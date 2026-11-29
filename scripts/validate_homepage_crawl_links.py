@@ -33,7 +33,9 @@ def newest_pick_url():
     for blk in re.findall(r"\{[^{}]*\}", body):
         m = re.search(r'url\s*:\s*"([^"]+\.html)"', blk)
         if m:
-            return ("homepage-picks-data.js (newest pick)", m.group(1))
+            d = re.search(r'date\s*:\s*"([A-Za-z]+ [0-9]{1,2}, [0-9]{4})"', blk)
+            iso = datetime.datetime.strptime(d.group(1), "%B %d, %Y").date().isoformat() if d else None
+            return ("homepage-picks-data.js (newest pick)", m.group(1), iso)
     return None
 
 
@@ -55,7 +57,9 @@ def main():
     required = []
 
     p = newest_pick_url()
-    if p:
+    # homepage-picks-data.js froze Sep 25 2026 (picks post to blog.html now), so its newest pick is
+    # only required while it is recent; after that newer pages rightly push it out of the crawl list.
+    if p and (p[2] is None or p[2] >= cutoff):
         required.append((p[0], p[1]))
 
     f = newest_dated(FEATURED, "featured-games-data.js (newest featured)")
