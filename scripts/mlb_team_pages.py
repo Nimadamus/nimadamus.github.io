@@ -344,7 +344,22 @@ CSS = """body{margin:0;background:#0d0f14;color:#e8ecf2;font-family:Inter,Manrop
 @media(max-width:600px){.tr h1{font-size:1.55rem}.tr .head img{width:48px;height:48px}}"""
 
 
+def fit_desc(desc, limit=160):
+    """2026-11-29: scripts/desc_len_check.py blocks commits with a meta description over 160 characters
+    (the weekly data refresh failed on it). Keep whole sentences, else whole clauses, never a cut word."""
+    desc = " ".join(desc.split())
+    if len(desc) <= limit:
+        return desc
+    head = desc[:limit]
+    for sep in (". ", "; ", ", "):
+        i = head.rfind(sep)
+        if i >= 60:
+            return head[:i].rstrip(" ,;") + "."
+    return head[:head.rfind(" ")].rstrip(" ,;") + "."
+
+
 def shell(file, title, desc, h1, body, ld, crumbs, now_pt, head_img=None):
+    desc = fit_desc(desc)
     url = SITE + file
     upd = f"{now_pt:%B} {now_pt.day}, {now_pt.year}"
     img = f'<img src="{e(head_img)}" alt="" width="64" height="64" loading="eager">' if head_img else ""
