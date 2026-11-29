@@ -31,7 +31,7 @@ NICKS = {"NFL": NFL, "NBA": [v[0] for v in nba.TEAMS.values()], "NHL": [v[0] for
          "MLB": [v[0] for v in mlb.TEAMS.values()]}
 SPORT_TOKEN = re.compile(r"(?<![a-z])(nfl|nba|nhl|mlb)(?![a-z])", re.I)
 START, END = "<!-- PRO-FINDER-START (scripts/pro_finder_links.py) -->", "<!-- PRO-FINDER-END -->"
-BLOCK_RE = re.compile(r"<!-- PRO-FINDER-START.*?<!-- PRO-FINDER-END -->\n?", re.S)
+BLOCK_RE = re.compile(r"<!-- PRO-FINDER-START.*?<!-- PRO-FINDER-END -->\r?\n?", re.S)
 SEP = re.compile(r"^\s*(vs\.?|versus|at|@)\s*$", re.I)
 STYLE = ("display:block;box-sizing:border-box;max-width:760px;margin:18px auto;padding:14px 18px;border:1px solid rgba(212,175,55,.45);"
          "border-radius:10px;background:rgba(212,175,55,.08);text-align:center;font-size:.95rem;line-height:1.45;color:#e8ecf2")
