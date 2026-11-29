@@ -510,6 +510,8 @@ def update_page(path, key, data, now_pt, is_main_hub):
         desc = (f"{label} games for {date_label}: start times, records, current spreads, moneylines and totals, "
                 f"plus BetLegend picks and analysis. Updated automatically every day."
                 if date_label else f"{label} schedule, odds and BetLegend analysis. Updated automatically every day.")
+        if len(desc) > 160:  # 1129: weekly date ranges pushed hubs past 160 and blocked every commit
+            desc = desc.replace(" Updated automatically every day.", "")
         page = re.sub(r"<title>.*?</title>", f"<title>{esc(title)}</title>", page, count=1, flags=re.S | re.I)
         for attr, name in (("name", "description"), ("property", "og:description"), ("name", "twitter:description")):
             page = _set_meta(page, attr, name, desc)

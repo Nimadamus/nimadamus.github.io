@@ -174,7 +174,7 @@ def build(sport, now_pt, rows, blog_html, slate_data):
     title = f"{label} Picks Today: {current_slate.fmt_day(today)} | BetLegend"
     h1 = f"{label} Picks Today: {current_slate.fmt_day(today)}"
     desc = (f"BetLegend's {label} picks for {current_slate.fmt_date(today)} with the exact posted odds, units and time, "
-            f"today's {label} slate and lines, our last 30 days and the last 10 graded picks.")
+            f"today's {label} slate and lines, last 30 days and last 10 graded picks.")
     url = SITE + cfg["file"]
     iso = now_pt.replace(microsecond=0).isoformat()
     faq = [
