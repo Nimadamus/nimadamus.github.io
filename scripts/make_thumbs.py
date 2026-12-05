@@ -76,58 +76,42 @@ def render(sport, teams, path):
         d.polygon([(cx, cy - 16), (cx + 16, cy), (cx, cy + 16), (cx - 16, cy)], fill=gold)
     c.convert("RGB").save(path, "JPEG", quality=68, optimize=True, subsampling=2)
 
+GLOBALD = {}
+LEAGUE = "https://a.espncdn.com/i/teamlogos/leagues/500/%s.png"
+SOC = {"premier": 23, "bundesliga": 10, "la-liga": 15, "serie-a": 12, "ligue": 9, "champions": 2}
+FAV = {"ncaab": ["duke", "kansas", "kentucky", "north carolina", "uconn", "gonzaga", "houston", "arizona"],
+       "ncaaf": ["alabama", "ohio state", "georgia", "michigan", "texas", "notre dame", "oregon", "lsu"]}
+def _fetch(url):
+    p = os.path.join(CACHE, hashlib.md5(url.encode()).hexdigest() + ".png")
+    if not os.path.isfile(p):
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        open(p, "wb").write(urllib.request.urlopen(req, timeout=20).read())
+    return Image.open(p).convert("RGBA")
 def motif(sport, path, seed):
+    """No team named: real league logos (or well known real team logos for college pages), never abstract art."""
     W, H = 1200, 630
     c = Image.new("RGBA", (W, H), (10, 10, 11, 255)); acc = ACCENT.get(sport, ACCENT[None])
     h = int(hashlib.md5(seed.encode()).hexdigest(), 16)
-    glow(c, W // 2 + (h % 200) - 100, H // 2, 430, acc, 85)
-    d = ImageDraw.Draw(c, "RGBA"); G = (212, 175, 55, 200); g2 = (212, 175, 55, 90); cx, cy = W // 2, H // 2
-    lw = 4
-    if sport in ("nba", "ncaab"):
-        L, T, R, B = cx - 380, cy - 200, cx + 380, cy + 200
-        d.rectangle([L, T, R, B], outline=G, width=lw); d.line([cx, T, cx, B], fill=G, width=lw)
-        d.ellipse([cx - 60, cy - 60, cx + 60, cy + 60], outline=G, width=lw)
-        for sx in (-1, 1):
-            bx = L if sx < 0 else R
-            d.rectangle([min(bx, bx + sx * 190), cy - 80, max(bx, bx + sx * 190), cy + 80], outline=g2, width=lw)
-            d.arc([bx - 190 if sx < 0 else bx - 190 - 0, cy - 190, bx + 190, cy + 190], 270 if sx < 0 else 90, 90 if sx < 0 else 270, fill=G, width=lw)
-            d.ellipse([bx + sx * 60 - 10, cy - 10, bx + sx * 60 + 10, cy + 10], outline=G, width=lw)
-    elif sport in ("nfl", "ncaaf"):
-        L, T, R, B = cx - 420, cy - 190, cx + 420, cy + 190
-        d.rectangle([L, T, R, B], outline=G, width=lw)
-        for i in range(1, 12):
-            x = L + i * (R - L) // 12; d.line([x, T, x, B], fill=g2, width=2)
-            for yy in (T + 90, B - 90): d.line([x, yy - 8, x, yy + 8], fill=G, width=2)
-        d.rectangle([L, T, L + 70, B], outline=G, width=lw); d.rectangle([R - 70, T, R, B], outline=G, width=lw)
-        d.ellipse([cx - 40, cy - 40, cx + 40, cy + 40], outline=G, width=lw)
-    elif sport == "nhl":
-        L, T, R, B = cx - 400, cy - 200, cx + 400, cy + 200
-        d.rounded_rectangle([L, T, R, B], radius=110, outline=G, width=lw)
-        d.line([cx, T, cx, B], fill=G, width=lw); d.ellipse([cx - 70, cy - 70, cx + 70, cy + 70], outline=g2, width=lw)
-        for x in (L + 130, R - 130): d.line([x, T + 6, x, B - 6], fill=g2, width=lw)
-        for x, y in ((cx - 220, cy - 100), (cx - 220, cy + 100), (cx + 220, cy - 100), (cx + 220, cy + 100)): d.ellipse([x - 55, y - 55, x + 55, y + 55], outline=G, width=lw)
-    elif sport == "mlb":
-        r = 230; pts = [(cx, cy + r), (cx + r, cy), (cx, cy - r), (cx - r, cy)]
-        d.polygon(pts, outline=G, width=lw)
-        for x, y in pts[1:]: d.rectangle([x - 20, y - 20, x + 20, y + 20], outline=G, width=lw)
-        d.polygon([(cx, cy + r + 18), (cx + 18, cy + r), (cx + 18, cy + r - 14), (cx - 18, cy + r - 14), (cx - 18, cy + r)], outline=G, width=lw)
-        d.ellipse([cx - 30, cy - 30, cx + 30, cy + 30], outline=G, width=lw)
+    imgs = []
+    if sport in ("nfl", "nba", "nhl", "mlb"): imgs = [_fetch(LEAGUE % sport)]; size = 420
+    elif sport in ("ncaab", "ncaaf") and sport in GLOBALD:
+        pool = [t for n in FAV[sport] for t in GLOBALD[sport] if slugify(n) in t["names"]]
+        pool = pool[h % len(pool):] + pool[:h % len(pool)]
+        imgs = [logo_img(t) for t in pool[:3]]; size = 260
     elif sport == "epl":
-        L, T, R, B = cx - 400, cy - 200, cx + 400, cy + 200
-        d.rectangle([L, T, R, B], outline=G, width=lw); d.line([cx, T, cx, B], fill=G, width=lw)
-        d.ellipse([cx - 80, cy - 80, cx + 80, cy + 80], outline=G, width=lw)
-        for sx in (-1, 1):
-            bx = L if sx < 0 else R
-            d.rectangle([min(bx, bx + sx * 150), cy - 110, max(bx, bx + sx * 150), cy + 110], outline=G, width=lw)
-            d.rectangle([min(bx, bx + sx * 60), cy - 50, max(bx, bx + sx * 60), cy + 50], outline=g2, width=lw)
+        lid = next((v for k, v in SOC.items() if k in seed), 2)
+        imgs = [_fetch("https://a.espncdn.com/i/leaguelogos/soccer/500/%d.png" % lid)]; size = 420
     else:
-        n = 7; bw = 70; base = cy + 170; x0 = cx - (n * (bw + 24)) // 2
-        hs = [60 + ((h >> (i * 4)) % 12) * 18 for i in range(n)]
-        for i, hh in enumerate(sorted(hs) if h % 2 else hs):
-            x = x0 + i * (bw + 24); d.rectangle([x, base - hh, x + bw, base], outline=G, width=lw)
-        d.line([x0 - 30, base, x0 + n * (bw + 24), base], fill=G, width=lw)
-    d.rectangle([24, 24, W - 25, H - 25], outline=(212, 175, 55, 150), width=2)
-    d.rectangle([40, 40, W - 41, H - 41], outline=(212, 175, 55, 60), width=1)
+        imgs = [_fetch(LEAGUE % k) for k in ("nfl", "nba", "mlb", "nhl")]; size = 230
+    n = len(imgs); gap = size + 70; x0 = W // 2 - gap * (n - 1) // 2
+    glow(c, W // 2, H // 2, 430, acc, 70)
+    for i, lg in enumerate(imgs):
+        lg = lg.copy(); lg.thumbnail((size, size), Image.LANCZOS)
+        cx = x0 + gap * i; glow(c, cx, H // 2, size // 2 + 30, (235, 235, 235), 55)
+        if sport == 'epl': ImageDraw.Draw(c, 'RGBA').ellipse([cx - 235, H // 2 - 235, cx + 235, H // 2 + 235], fill=(240, 240, 240, 255))
+        c.alpha_composite(lg, (cx - lg.width // 2, H // 2 - lg.height // 2))
+    d = ImageDraw.Draw(c, "RGBA"); G = (212, 175, 55, 200)
+    d.rectangle([14, 14, W - 15, H - 15], outline=G, width=2); d.rectangle([24, 24, W - 25, H - 25], outline=(212, 175, 55, 90), width=1)
     c.convert("RGB").save(path, "JPEG", quality=68, optimize=True, subsampling=2)
 def sport_of(name, text):
     t = (name + " " + text).lower()
@@ -138,10 +122,11 @@ def sport_of(name, text):
 def main():
     apply = "--apply" in sys.argv
     lim = int(sys.argv[sys.argv.index("--limit") + 1]) if "--limit" in sys.argv else 10**9
-    D = load(); rows = list(csv.DictReader(open(os.path.join(TM, "..", "out", "baseline.csv"), encoding="utf-8")))
+    D = load(); GLOBALD.update(D); rows = list(csv.DictReader(open(os.path.join(TM, "..", "out", "baseline.csv"), encoding="utf-8")))
     made = {"2": 0, "1": 0, "0": 0}; n = 0; log = []
     for r in rows:
         f = r["file"]
+        if '--only' in sys.argv and not (sport_of(f[:-5], r['title']) == sys.argv[sys.argv.index('--only')+1]): continue
         if f in ("404.html",) or (r["og"] and "newlogo" not in r["og"]): continue
         if n >= lim: break
         slug = f[:-5]
