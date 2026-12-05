@@ -125,11 +125,11 @@ def build_pick_cards(picks):
     cards = []
     for p in picks[:PICKS_GRID_N]:
         bcls, btxt = badge(p["result"])
-        img = p["image"] or "newlogo.png"
+        img = p["image"] or "images/soccer-analysis-action-centered-preview.jpg"
         cards.append(
             f'        <a href="{esc(p["url"])}" class="pick-card">\n'
             f'          <div class="pick-card-header"><span class="pick-card-title">{esc(p["title"])}</span></div>\n'
-            f'          <div class="pick-card-img-wrap"><img class="pick-card-img" src="{esc(img)}" alt="{esc(p["title"])}" onerror="this.onerror=null;this.src=\'newlogo.png\'"></div>\n'
+            f'          <div class="pick-card-img-wrap"><img class="pick-card-img" src="{esc(img)}" alt="{esc(p["title"])}" onerror="this.onerror=null;this.src=\'images/soccer-analysis-action-centered-preview.jpg\'"></div>\n'
             f'          <div class="pick-card-meta"><span class="pick-sport-tag">{esc(p["sport"] or "MLB")}</span><span class="pick-result-badge {bcls}">{btxt}</span></div>\n'
             f'          <div class="pick-card-footer"><span class="pick-published-label">Published</span><span class="pick-published-date">{esc(p["date"])}</span></div>\n'
             f'        </a>'
