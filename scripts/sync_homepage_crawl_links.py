@@ -19,6 +19,7 @@ A one-time static snapshot was added once and then froze (stale at May 2026).
 This script makes the static links regenerate on EVERY publish; the pre-commit
 hook runs it and validate_homepage_crawl_links.py blocks a stale commit.
 """
+import html
 import argparse
 import re, sys, os, datetime
 
@@ -216,8 +217,18 @@ def og_image(page):
         src = m.group(1)
         if src.startswith("https://www.betlegendpicks.com/"):
             src = src[len("https://www.betlegendpicks.com/"):]
+        if "newlogo" in src or "logo" in os.path.basename(src).lower():
+            return ""  # brand logo is not a thumbnail; fall through to sport imagery
         return src
     return ""
+
+
+def meta_desc(page):
+    path = os.path.join(ROOT, page)
+    if not os.path.isfile(path):
+        return ""
+    m = re.search(r'<meta name="description" content="([^"]*)"', read(path)[:12000], re.I)
+    return html.unescape(m.group(1)).strip() if m else ""
 
 
 def analysis_items(picks):
@@ -268,6 +279,9 @@ def build_analysis_cards(items):
         size_attr = f' width="{iw}" height="{ih}"' if iw and ih else ""
         title = e.get("title") or e["page"].replace(".html", "").replace("-", " ").title()
         blurb = title if len(title) < 120 else title[:117] + "..."
+        md = "" if "#" in e["page"] else meta_desc(e["page"])
+        if md and md.lower().rstrip(".") != title.lower().rstrip("."):
+            blurb = md if len(md) <= 160 else md[:157].rsplit(" ", 1)[0] + "..."
         d = e.get("date") or ""
         if re.match(r"\d{4}-\d{2}-\d{2}$", d):
             dt = datetime.date.fromisoformat(d)
