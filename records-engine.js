@@ -405,11 +405,99 @@
   // approved row rulings in data/records_overrides.json). Merging the raw sheets in
   // the browser double counted some bets and could not apply those rulings, so the
   // live sheet merge below is kept only as a fallback if the JSON cannot be loaded.
+  //
+  // LIVE GRADES (2026-12-07): the JSON is only rebuilt a few times a day, so a pick
+  // graded in the Pick Tracker at night did not show until the next morning. The
+  // tracker rows inside the JSON are a straight copy of the tracker, so they are
+  // swapped for the tracker as it reads right now, using the same rules as
+  // build_canonical_records.py. The deduplicated 2025 sheet rows stay as published.
+  // If the tracker is slow, fails or looks cut short, the published rows are kept.
+  var TRACKER_LEAGUES = [['mlb', 'MLB'], ['nhl', 'NHL'], ['nfl', 'NFL'], ['nba', 'NBA'], ['ncaaf', 'NCAAF'], ['cfb', 'NCAAF'],
+    ['ncaab', 'NCAAB'], ['cbb', 'NCAAB'], ['soccer', 'Soccer'], ['mls', 'Soccer']];
+
+  function parseQuotedCSV(text) {
+    var rows = [], row = [], cur = '', inQ = false;
+    for (var i = 0; i < text.length; i++) {
+      var ch = text[i];
+      if (inQ) {
+        if (ch !== '"') cur += ch;
+        else if (text[i + 1] === '"') { cur += '"'; i++; }
+        else inQ = false;
+      } else if (ch === '"') inQ = true;
+      else if (ch === ',') { row.push(cur); cur = ''; }
+      else if (ch === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; }
+      else if (ch !== '\r') cur += ch;
+    }
+    if (cur || row.length) { row.push(cur); rows.push(row); }
+    return rows;
+  }
+
+  function canonicalTrackerSport(league, sport) {
+    var lg = league.toLowerCase();
+    for (var i = 0; i < TRACKER_LEAGUES.length; i++) {
+      if (lg.indexOf(TRACKER_LEAGUES[i][0]) === 0) return TRACKER_LEAGUES[i][1];
+    }
+    if (lg.indexOf('cross') >= 0 || lg.indexOf('parlay') >= 0) return 'Cross-Sport';
+    return sport.toLowerCase().indexOf('soccer') >= 0 ? 'Soccer' : null;
+  }
+
+  function trackerToCanonicalRows(csv) {
+    var raw = parseQuotedCSV(csv);
+    var head = (raw[0] || []).map(function (h) { return h.trim(); });
+    var col = {};
+    ['Date', 'Pick', 'Odds', 'Result', 'Units', 'League', 'Sport'].forEach(function (n) {
+      col[n] = head.indexOf(n);
+      if (col[n] < 0) throw new Error('tracker column missing: ' + n);
+    });
+    var out = [];
+    for (var i = 1; i < raw.length; i++) {
+      var get = function (n) { return (raw[i][col[n]] || '').trim(); };
+      var res = get('Result').toUpperCase().charAt(0);
+      if (res !== 'W' && res !== 'L' && res !== 'P') continue;
+      var sport = canonicalTrackerSport(get('League'), get('Sport'));
+      var date = normalizeDate(get('Date'));
+      if (!sport || !/^\d{1,2}\/\d{1,2}\/20\d\d$/.test(date)) continue;
+      var odds = get('Odds').replace(/['",\s]/g, '');
+      var units = get('Units');
+      var stake = units ? Number(units.replace(/,/g, '')) : 3;
+      var line = odds ? Number(odds.replace(/\+/g, '')) : -110;
+      var pl = isNaN(stake) || isNaN(line) ? 0 : calculateUnitResult(stake, line, res);
+      out.push({ Sport: sport, League: get('League'), Date: date, Picks: get('Pick'), Odds: odds, Units: units,
+        Result: res, ProfitLoss: pl.toFixed(4), Source: 'tracker-row-' + (i + 1) });
+    }
+    return out;
+  }
+
+  function isTrackerRow(r) { return String(r.Source || '').indexOf('tracker-row-') === 0; }
+
+  function withLiveTracker(rows, csv) {
+    try {
+      var live = trackerToCanonicalRows(csv);
+      var published = rows.filter(isTrackerRow).length;
+      if (!live.length || live.length < published * 0.98) return rows;
+      return live.reverse().concat(rows.filter(function (r) { return !isTrackerRow(r); }));
+    } catch (err) {
+      if (window.console) console.warn('[records-engine] live tracker unreadable, using published record', err);
+      return rows;
+    }
+  }
+
+  function fetchTrackerQuick() {
+    return Promise.race([
+      fetchCSV(PICK_TRACKER_URL),
+      new Promise(function (resolve) { setTimeout(function () { resolve(''); }, 6000); })
+    ]);
+  }
+
   function loadCanonicalPicks() {
+    var tracker = fetchTrackerQuick();
     return fetch('/all-records.json?v=' + Date.now(), { cache: 'no-store' })
       .then(function (res) { if (!res.ok) throw new Error('all-records.json ' + res.status); return res.json(); })
       .then(function (rows) {
         if (!Array.isArray(rows) || !rows.length) throw new Error('all-records.json empty');
+        return tracker.then(function (csv) { return csv ? withLiveTracker(rows, csv) : rows; });
+      })
+      .then(function (rows) {
         return rows.map(function (r) {
           var pick = r.Picks || '';
           var league = r.League || '';
