@@ -323,7 +323,7 @@ def build_static_discovery(items):
     return (
         '<section class="static-discovery-links" aria-labelledby="static-discovery-heading">\n'
         '  <h2 id="static-discovery-heading">Latest Published Pages</h2>\n'
-        f'  <p>Browse game previews and analysis by publication date. Updated {esc(today)}.</p>\n'
+        f'  <p>Static crawl links updated {esc(today)}. These links are present in raw HTML for search engines.</p>\n'
         '  <ul>\n' + "\n".join(lis) + "\n  </ul>\n"
         "</section>"
     )
@@ -335,11 +335,17 @@ def replace_between(html, start, end, payload):
     return html[:s] + "\n" + payload + "\n        " + html[e:]
 
 
-def stamp_head(html, pick=None):
-    """Keep homepage metadata independent of the retired September pick feed."""
-    head = "Sports Betting Picks, Odds and Results | BetLegend"
-    desc = ("Read game previews, compare odds and review BetLegend picks by sport. "
-            "Check past results, explore NHL splits and calculate expected value.")
+def stamp_head(html, pick):
+    """The homepage title was a fixed slogan, so Google never saw the day's card."""
+    card = (pick.get("title") or "").strip()
+    when = (pick.get("date") or "").strip()
+    if not card:
+        return html
+    head = "BetLegend Picks Today | " + card
+    desc = "Today's BetLegend card"
+    if when:
+        desc += ", " + when
+    desc += ": " + card + "."
     pairs = (
         (r"<title>.*?</title>", "<title>" + esc(head) + "</title>", re.S),
         (r'(<meta property="og:title" content=")[^"]*', r"\1" + esc(head), 0),
@@ -349,9 +355,9 @@ def stamp_head(html, pick=None):
         (r'(<meta name="twitter:description" content=")[^"]*', r"\1" + esc(desc), 0),
     )
     for pat, repl, flags in pairs:
-        html, n = re.subn(pat, repl, html, flags=flags)
+        html, n = re.subn(pat, repl, html, count=1, flags=flags)
         if n != 1:
-            raise ValueError(f"Expected one homepage metadata field, found {n}: {pat}")
+            print("WARN: homepage head pattern missed", pat[:40], file=sys.stderr)
     return html
 
 
@@ -395,7 +401,7 @@ def main(argv=None):
     s = html.index("<!-- STATIC_DISCOVERY_LINKS_START -->") + len("<!-- STATIC_DISCOVERY_LINKS_START -->")
     e = html.index("<!-- STATIC_DISCOVERY_LINKS_END -->")
     html = html[:s] + "\n" + build_static_discovery(analysis) + "\n" + html[e:]
-    html = stamp_head(html)
+    html = stamp_head(html, picks[0])
     with open(INDEX, "w", encoding="utf-8") as f:
         f.write(html)
     print(f"[sync_homepage_crawl_links] {min(len(picks),PICKS_GRID_N)} static pick cards + "

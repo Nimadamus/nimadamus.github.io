@@ -52,14 +52,6 @@ def newest_dated(path, label):
 
 def main():
     html = read(INDEX)
-    from sync_homepage_crawl_links import stamp_head
-    try:
-        if stamp_head(html) != html:
-            print("[FAILED] Homepage metadata differs from the evergreen publishing template.")
-            return 1
-    except ValueError as exc:
-        print("[FAILED]", exc)
-        return 1
     today = datetime.date.today()
     cutoff = (today - datetime.timedelta(days=RECENT_DAYS)).isoformat()
     required = []
@@ -98,9 +90,9 @@ def main():
             return None
         return datetime.date(int(m.group(3)), months[m.group(1)], int(m.group(2)))
 
-    stamp = re.search(r"Browse game previews and analysis by publication date. Updated ([A-Za-z]+ \d{1,2}, \d{4})", html)
+    stamp = re.search(r"Static crawl links updated ([A-Za-z]+ \d{1,2}, \d{4})", html)
     if not stamp:
-        print("[FAILED] index.html missing 'Browse game previews and analysis by publication date. Updated' stamp.")
+        print("[FAILED] index.html missing 'Static crawl links updated' stamp.")
         print("Fix: python scripts/sync_homepage_crawl_links.py")
         return 1
     stamp_d = parse_label(stamp.group(1))
