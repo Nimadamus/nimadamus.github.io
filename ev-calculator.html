@@ -221,11 +221,11 @@
  outline: none;
  }
 
- .ev-field input::placeholder { color: #444; }
+ .ev-field input::placeholder { color: #a5afbb; }
 
  .ev-field-hint {
  font-size: 0.78rem;
- color: #667;
+ color: #b9c6d3;
  margin-top: 4px;
  font-style: italic;
  }
@@ -318,7 +318,7 @@
 
  .ev-metric-label {
  font-size: 0.78rem;
- color: #778;
+ color: #becbda;
  text-transform: uppercase;
  letter-spacing: 0.5px;
  margin-bottom: 4px;
@@ -340,7 +340,7 @@
  display: none;
  }
  .ev-after-links a {
- color: #667;
+ color: #b9c6d3;
  font-size: 0.85rem;
  text-decoration: none;
  margin: 0 14px;
@@ -561,6 +561,27 @@
 #evResults{scroll-margin-top:108px}
 #evError:empty{display:none}
 </style>
+<style>
+@media(max-width:768px){
+ body:has(header.nav.blp-standard-nav){padding-top:0!important}
+ header.nav.blp-standard-nav{position:relative!important}
+}
+</style>
+<style>
+body .ev-calc{background:#10171e;border:1px solid #344451;box-shadow:none}
+body .ev-calc h2{color:#ffe0a0;text-shadow:none;font:700 1.35rem/1.3 system-ui}
+body .ev-field-hint{font-size:.92rem;font-style:normal}
+body .ev-field input{background:#080e14;border-color:#657686;font-size:1.125rem}
+body .ev-calc-btn{background:#f3c16a;color:#16120c;box-shadow:none}
+body .ev-calc-btn:hover{background:#ffdc99}
+:focus-visible{outline:3px solid #ffdc90;outline-offset:3px}
+@media(max-width:680px){
+ body .ev-calc{padding:20px 16px}
+ body h1{font:800 clamp(1.55rem,7.5vw,2rem)/1.15 system-ui;color:#fff5df;margin:24px auto 12px}
+ body .ev-field{margin-bottom:16px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
 </head>
 <body>
 <script src="/scripts/site-navbar.js" defer></script>
@@ -590,7 +611,7 @@
 </div>
 </nav>
 
-<div class="page-wrap">
+<div class="page-wrap" role="main" id="calculator-main">
 
  <h1 class="page-title">Expected Value Calculator</h1>
  <p class="page-subtitle">Evaluate whether a bet is worth taking before you place it.</p>
@@ -602,9 +623,9 @@
 
  <div class="ev-field">
  <label for="evOdds">American Odds</label>
- <input type="number" id="evOdds" placeholder="-110 or +150" step="1" oninput="showImplied()">
+ <input type="text" id="evOdds" placeholder="-110 or +150" autocomplete="off" spellcheck="false" oninput="showImplied()">
  <div id="impliedLine" class="ev-implied-line"></div>
- <p class="ev-field-hint">The odds your sportsbook is offering. Negative for favorites, positive for underdogs.</p>
+ <p class="ev-field-hint">Use American odds. At −110 you risk $110 to win $100. At +150 you risk $100 to win $150.</p>
  </div>
 
  <div class="ev-field">
@@ -614,7 +635,7 @@
  </div>
 
  <div class="ev-field">
- <label for="evStake">Stake ($) <span style="color:#556;font-weight:400;font-size:0.82rem;">&mdash; optional, defaults to $1</span></label>
+ <label for="evStake">Stake ($) <span style="color:#aebdd0;font-weight:400;font-size:0.82rem;">&mdash; optional, defaults to $1</span></label>
  <input type="number" id="evStake" placeholder="100" min="0.01" step="0.01">
  </div>
 
@@ -627,6 +648,7 @@
  <div id="evVerdict" class="ev-verdict zero">
  <div id="evVerdictLabel" class="ev-verdict-label">--</div>
  <p id="evVerdictExplain" class="ev-verdict-explain"></p>
+ <p id="evOutcomes" style="font-size:16px;line-height:1.55;margin:12px auto"></p>
  <p id="evSensitivity" style="margin:12px auto;line-height:1.5;font-size:15px"></p>
  </div>
 
@@ -862,17 +884,24 @@ function invalidEV(el, message) {
  el.focus();
 }
 
-function evMoney(value) {
- const scaled = Math.abs(value) * 100;
- const cents = Math.round(scaled + Number.EPSILON * Math.max(1, scaled) * 8);
- return (value < 0 ? '-' : '+') + '$' + (cents / 100).toFixed(2);
+// Round the final rational amount once, with exact half cents away from zero.
+function evMoney(numerator, denominator, places=2, signed=true) {
+ const scale = 10n ** BigInt(places);
+ const abs = numerator < 0n ? -numerator : numerator;
+ const units = (2n * abs * scale + denominator) / (2n * denominator);
+ return (numerator<0n ? '-' : signed ? '+' : '') + '$' +
+   (units/scale).toString()+'.'+(units%scale).toString().padStart(places,'0');
+}
+function readAmericanOdds(el) {
+ const clean = el.value.trim().replace(/^−/,'-');
+ return /^[+-]?[0-9]+$/.test(clean) ? Number(clean) : NaN;
 }
 function calcEV() {
  resetEV();
  const price = document.getElementById('evOdds');
  const estimate = document.getElementById('evProb');
  const amount = document.getElementById('evStake');
- const odds = price.valueAsNumber;
+ const odds = readAmericanOdds(price);
  const prob = estimate.valueAsNumber / 100;
  const stake = amount.value === '' ? 1 : amount.valueAsNumber;
  if (!Number.isSafeInteger(odds) || Math.abs(odds) < 100)
@@ -888,16 +917,22 @@ function calcEV() {
  else { implied = Math.abs(odds) / (Math.abs(odds) + 100); }
 
  // Decimal odds
- var dec;
- if (odds > 0) { dec = 1 + odds / 100; }
- else { dec = 1 + 100 / Math.abs(odds); }
-
- // Core calculations
- var edge = prob - implied;
- var profit = stake * (dec - 1);
- var ev = (prob * profit) - ((1 - prob) * stake);
- var evPer = ev / stake;
- if (Math.abs(evPer) < 1e-12) { ev = 0; evPer = 0; edge = 0; }
+ const win = BigInt(odds>0 ? odds : 100);
+ const risk = BigInt(odds>0 ? 100 : -odds);
+ const cents = BigInt(Math.round(stake*100));
+ const parts = String(estimate.valueAsNumber).split('.');
+ const unit = 10n ** BigInt((parts[1]||'').length);
+ const chance = BigInt(parts.join(''));
+ const full = 100n*unit;
+ const denominator = full*risk;
+ const net = p => p*(risk+win)-denominator;
+ const ev = net(chance);
+ const evPer = Number(ev)/Number(denominator);
+ const edge = ev===0n ? 0 : prob-implied;
+ document.getElementById('evOutcomes').textContent =
+  'Win: '+evMoney(cents*win,100n*risk,2,false)+' profit ('+
+  evMoney(cents*(risk+win),100n*risk,2,false)+' returned with stake). Loss: '+
+  evMoney(-cents,100n)+'. Break-even win rate: '+(100*implied).toFixed(2)+'%.';
 
  // Populate metrics
  document.getElementById('mImplied').textContent = (implied * 100).toFixed(1) + '%';
@@ -908,11 +943,11 @@ function calcEV() {
  edgeEl.className = 'ev-metric-value ' + (edge >= 0 ? 'pos' : 'neg');
 
  var perEl = document.getElementById('mEvPer');
- perEl.textContent = (evPer >= 0 ? '+' : '-') + '$' + Math.abs(evPer).toFixed(4);
+ perEl.textContent = evMoney(ev,denominator,4);
  perEl.className = 'ev-metric-value ' + (evPer >= 0 ? 'pos' : 'neg');
 
  var totalEl = document.getElementById('mEvTotal');
- totalEl.textContent = evMoney(ev);
+ totalEl.textContent = evMoney(ev*cents,denominator*100n);
  totalEl.className = 'ev-metric-value ' + (ev >= 0 ? 'pos' : 'neg');
 
  // Verdict
@@ -935,12 +970,9 @@ function calcEV() {
  }
 
  // Illustrate estimation error without assuming a confidence interval.
- const low = Math.max(0, prob - 0.02);
- const high = Math.min(1, prob + 0.02);
- const scenario = p => {
-   const net = stake * (p * dec - 1);
-   return (p * 100).toFixed(2) + '% → ' + evMoney(net);
- };
+ const low = chance>2n*unit ? chance-2n*unit : 0n;
+ const high = chance<98n*unit ? chance+2n*unit : full;
+ const scenario = p => (Number(p)/Number(unit)).toFixed(2)+'% → '+evMoney(net(p)*cents,denominator*100n);
  document.getElementById('evSensitivity').textContent =
    'If your estimate moves by two percentage points (pp), capped at 0–100%, expected profit changes as follows. ' +
    scenario(low) + '  /  ' + scenario(high) + '. Assumes no pushes. This is an average across repeated bets.';
@@ -954,7 +986,7 @@ function calcEV() {
 }
 
 function showImplied() {
- var odds = parseFloat(document.getElementById('evOdds').value);
+ var odds = readAmericanOdds(document.getElementById('evOdds'));
  var el = document.getElementById('impliedLine');
  if (!Number.isSafeInteger(odds) || Math.abs(odds) < 100) { el.textContent = ''; return; }
  var imp;
@@ -967,7 +999,9 @@ function showImplied() {
 document.addEventListener('DOMContentLoaded', function() {
  var inputs = document.querySelectorAll('.ev-calc input');
  inputs.forEach(function(inp) {
- inp.setAttribute('aria-describedby', 'evError');
+ const hint = inp.closest('.ev-field').querySelector('.ev-field-hint');
+ if (hint) hint.id=inp.id+'Hint';
+ inp.setAttribute('aria-describedby', (hint?hint.id+' ':'')+'evError');
  inp.addEventListener('input', resetEV);
  inp.addEventListener('keydown', function(e) {
  if (e.key === 'Enter') calcEV();
