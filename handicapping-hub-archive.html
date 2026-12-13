@@ -166,6 +166,20 @@
 #hub-days summary{padding:14px 0;border-bottom:1px solid #504637;cursor:pointer;color:#f0c76c}
 #hub-days ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));padding:0;list-style:none}
 #hub-days a{display:block;padding:12px 4px}
+/* The navigation already contains the linked BetLegend wordmark. */
+body > .betlegend-logo{display:none}
+.calendar-grid{grid-template-columns:repeat(7,minmax(0,1fr))}
+.calendar-day,.calendar-day-header{min-width:0}
+.calendar-day-header{padding-inline:0}
+@media(max-width:768px){
+ .calendar-container{padding:16px 6px}
+ .calendar-grid{gap:4px}
+ .calendar-month-title{font-size:clamp(17px,5vw,24px);overflow-wrap:anywhere}
+ .calendar-day-header{font-size:12px}
+ .calendar-day{aspect-ratio:auto;min-height:42px}
+ .calendar-day .game-tooltip{display:none!important}
+ .month-dropdown{max-width:100%}
+}
 a.calendar-day{text-decoration:none}
 #hub-days a,.current-hub+p a{color:#ffcf74}
 </style>
