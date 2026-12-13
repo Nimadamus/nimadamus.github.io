@@ -260,6 +260,8 @@ def team_cell(t, key=None):
     rec = f' <span class="cs-rec">({esc(t["record"])})</span>' if t.get("record") else ""
     prob = f'<span class="cs-prob">{esc(t["probable"])}</span>' if t.get("probable") else ""
     label = esc(t["short"] or t["name"])
+    if label.strip().upper() == "TBD":
+        return "<strong>Opponent not listed</strong>"
     page = team_page(key, t)
     if page:
         label = f'<a href="{page}" title="{esc(t["name"])} betting record">{label}</a>'
