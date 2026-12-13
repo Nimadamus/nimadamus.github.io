@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BetLegend Pro - Ask any betting question, get the historical answer</title>
-<meta name="description" content="Query 130,000+ games across NBA, NFL, MLB and NHL. Try real lookups free, see a full sample report before you pay.">
+<title>BetLegend Pro | Research team records and betting trends</title>
+<meta name="description" content="Explore NBA, NFL, MLB and NHL team records in specific situations. Compare four saved examples and try 25 standard research lookups a day free.">
 <style>
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
 :root{--bg:#0a0e17;--card:#111827;--card2:#0d1422;--bd:#1f2937;--gold:#f59e0b;--goldglow:rgba(245,158,11,.12);--tx:#f1f5f9;--tx2:#94a3b8;--tx3:#64748b;--ok:#34d399;--bad:#f87171}
@@ -93,6 +93,12 @@ h2{font-size:clamp(24px,3.4vw,34px);letter-spacing:-.01em;margin-bottom:8px}
  .sticky .btn{flex:1;padding:12px 8px}
  body{padding-bottom:72px}
 }
+.foot a,.src a{color:#f8d17a;text-decoration:underline;text-underline-offset:3px}
+#ask p{color:var(--tx2);font-size:15px;line-height:1.6;margin:0}
+@media(max-width:680px){.foot{padding-bottom:110px}.plan a{white-space:normal}}
+.sticky{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+section[id]{scroll-margin-top:78px}
+.foot,.src,.stat span{color:#bbc6d6}
 </style>
 </head>
 <body>
@@ -104,29 +110,31 @@ h2{font-size:clamp(24px,3.4vw,34px);letter-spacing:-.01em;margin-bottom:8px}
 <main id="top">
 <section class="hero"><div class="wrap">
  <span class="eyebrow">Sports handicapping research</span>
- <h1>Ask any betting question. <em>See what actually happened.</em></h1>
- <p class="sub">Every NBA, NFL, MLB and NHL game in the database, searchable by any situation. Type a spot like "Celtics as road underdogs" and get the real record, straight up, against the spread and over/under.</p>
+ <h1>Check a team’s record <em>in a specific situation.</em></h1>
+ <p class="sub">How often did Boston cover as a road underdog? Compare wins, covers and totals for a specific team and situation across NBA, NFL, MLB and NHL history.</p>
  <div class="cta-row">
   <a class="btn btn-gold" href="https://www.betlegendpicks.com/pro/app/" data-track="hero_free">Start free: 25 lookups a day</a>
-  <a class="btn btn-ghost" href="#try" data-track="hero_try">See real results first</a>
+  <a class="btn btn-ghost" href="#try" data-track="hero_try">View sample results</a>
  </div>
  <p class="fine">No card, no trial clock. Free covers 25 standard lookups a day. Advanced analytics are for subscribers.</p>
  <div class="stats">
-  <div class="stat"><b>130K+</b><span>historical games</span></div>
-  <div class="stat"><b>100+</b><span>query variables</span></div>
+  <div class="stat"><b>25</b><span>free daily lookups</span></div>
+  <div class="stat"><b>4</b><span>saved examples</span></div>
   <div class="stat"><b>4</b><span>major sports</span></div>
  </div>
 </div></section>
 
 <section id="try"><div class="wrap">
- <h2>Try it. This is the real output.</h2>
+ <h2>Explore four saved results</h2>
  <p class="lead">Pick a question. These are real results from the tool, not mock-ups.</p>
  <div class="demo">
   <div class="chips" id="chips" role="group" aria-label="Sample questions"></div>
   <div class="qbox"><small>Your question</small><span id="q"></span></div>
-  <div class="res" id="res"></div>
+  <div class="res" id="res" aria-live="polite"></div>
   <p class="src" id="src"></p>
-  <form class="ask" id="ask"><input id="askin" type="text" maxlength="120" placeholder="Type your own question, e.g. Dodgers as home favorites" aria-label="Your own question"><button class="btn btn-gold" type="submit">Run it free</button></form>
+  <div class="ask" id="ask">
+   <p>Have a different question? Open the research tool and enter a team and situation there. The examples above are saved snapshots from December 5, 2026.</p>
+  </div>
   <div class="demo-cta">
    <span style="color:var(--tx2);font-size:15px">Free plan: 25 lookups a day, no card.</span>
    <a class="btn btn-gold" href="https://www.betlegendpicks.com/pro/app/" data-track="demo_free_signup">Start free: 25 lookups a day</a>
@@ -137,7 +145,7 @@ h2{font-size:clamp(24px,3.4vw,34px);letter-spacing:-.01em;margin-bottom:8px}
 <section id="how"><div class="wrap">
  <h2>From question to answer in three steps</h2>
  <div class="steps" style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px">
-  <div class="cc"><div class="tag">1</div><h3>Ask in plain English</h3><div class="for">Any team, any situation</div><p style="color:var(--tx2);font-size:14.5px">Road underdogs, back-to-backs, after a loss, lefty starters, spread ranges.</p></div>
+  <div class="cc"><div class="tag">1</div><h3>Ask in plain English</h3><div class="for">Choose a team and situation</div><p style="color:var(--tx2);font-size:14.5px">Road underdogs, back-to-backs, after a loss, lefty starters, spread ranges.</p></div>
   <div class="cc"><div class="tag">2</div><h3>Get the real record</h3><div class="for">Straight up, ATS, over/under</div><p style="color:var(--tx2);font-size:14.5px">Every game that matched, counted from the database, with the sample size shown.</p></div>
   <div class="cc"><div class="tag">3</div><h3>Test it, track it</h3><div class="for">Backtests, Kelly, EV, bet tracker</div><p style="color:var(--tx2);font-size:14.5px">Turn a hunch into a tested angle, then log your bets and see your own P&amp;L.</p></div>
  </div>
@@ -180,13 +188,13 @@ h2{font-size:clamp(24px,3.4vw,34px);letter-spacing:-.01em;margin-bottom:8px}
  <p class="lead">Three products, three jobs. They work together, they do not overlap.</p>
  <div class="cmp" id="cmp">
   <div class="cc me"><h3>BetLegend Pro</h3><div class="for">Research before you bet</div>
-   <ul><li>Query any team in any situation</li><li>Historical SU, ATS and O/U records</li><li>Strategy backtests, Kelly and EV tools</li><li>Bet tracker with P&amp;L</li></ul></div>
+   <ul><li>Research teams by situation</li><li>Historical SU, ATS and O/U records</li><li>Strategy backtests, Kelly and EV tools</li><li>Bet tracker with P&amp;L</li></ul></div>
   <div class="cc"><h3>TMR Pro</h3><div class="for">Simulators and record tools</div>
    <ul><li>Game, season and playoff simulators for MLB, NFL, NBA and NHL</li><li>Handicapper Watchdog board, Trend Spotter and Model Builder</li><li>$49.99 a month, includes the Watchdog board</li></ul></div>
   <div class="cc"><h3>Watchdog</h3><div class="for">Check handicapper records</div>
    <ul><li>Pending picks from tracked handicappers</li><li>Shown beside their graded records</li><li>The full board opens with TMR Pro</li></ul></div>
  </div>
- <p class="src">TMR Pro and Watchdog descriptions checked against trustmyrecord.com/premium/ on 5 Dec 2026. BetLegend Pro is sold separately at $49 a month.</p>
+ <p class="src">Already a TMR Pro member? Your membership includes BetLegend Pro. Sign in on TrustMyRecord to check access before buying a separate plan.</p>
 </div></section>
 
 <section id="pricing"><div class="wrap">
@@ -198,12 +206,14 @@ h2{font-size:clamp(24px,3.4vw,34px);letter-spacing:-.01em;margin-bottom:8px}
    <a class="btn btn-ghost" href="https://www.betlegendpicks.com/pro/app/" data-track="plan_free">Start free</a></div>
   <div class="plan"><b>Monthly</b><div class="price">$49<small> /month</small></div>
    <ul><li>Unlimited lookups</li><li>Advanced analytics and premium tools</li><li>Cancel from Settings</li></ul>
-   <a class="btn btn-ghost" data-plan="monthly" data-track="plan_monthly" href="https://trustmyrecord.com/betlegend-pro/?plan=monthly&utm_source=betlegendpicks&utm_medium=pro_page&utm_content=card_monthly#pricing">Start Monthly</a></div>
+   <a class="btn btn-ghost" data-plan="monthly" data-track="plan_monthly" href="https://trustmyrecord.com/betlegend-pro/?plan=monthly&utm_source=betlegendpicks&utm_medium=pro_page&utm_content=card_monthly#pricing">Review monthly plan</a></div>
   <div class="plan best"><span class="tag">Best value</span><b>Annual</b><div class="price">$399<small> /year</small></div>
-   <ul><li>Unlimited lookups</li><li>Advanced analytics and premium tools</li><li>Almost four months free vs monthly</li></ul>
-   <a class="btn btn-gold" data-plan="annual" data-track="plan_annual" href="https://trustmyrecord.com/betlegend-pro/?plan=annual&utm_source=betlegendpicks&utm_medium=pro_page&utm_content=card_annual#pricing">Start Annual</a></div>
+   <ul><li>Unlimited lookups</li><li>Advanced analytics and premium tools</li><li>Save $189 compared with 12 monthly payments</li></ul>
+   <a class="btn btn-gold" data-plan="annual" data-track="plan_annual" href="https://trustmyrecord.com/betlegend-pro/?plan=annual&utm_source=betlegendpicks&utm_medium=pro_page&utm_content=card_annual#pricing">Review annual plan</a></div>
  </div>
- <p class="src">Checkout is secure and handled by TrustMyRecord (our sister product) through Stripe. Research tool, not betting advice.</p>
+ <p class="src">The free BetLegend app allows 25 standard lookups a day. TrustMyRecord has a separate limit of one free report a day on its site.</p>
+ <p class="src">Paid plans open on TrustMyRecord. Sign in and review the renewal terms before Stripe checkout. If the page is blank or you’re unsure whether a payment went through, <a href="/contact.html">contact support</a> before trying again.</p>
+ <p class="src">Looking for picks instead of research? Request the <a href="/free-trial-info.html">five-day Discord picks trial</a>.</p>
 </div></section>
 <section id="faq"><div class="wrap">
  <h2>Questions</h2>
@@ -216,7 +226,7 @@ h2{font-size:clamp(24px,3.4vw,34px);letter-spacing:-.01em;margin-bottom:8px}
 </div></section>
 </main>
 
-<footer class="foot"><div class="wrap">&copy; 2026 BetLegend Pro &middot; Terms &middot; Privacy &middot; Support</div></footer>
+<footer class="foot"><div class="wrap">&copy; 2026 BetLegend Pro &middot; <a href="/terms.html">Terms</a> &middot; <a href="/privacy.html">Privacy</a> &middot; <a href="/contact.html">Support</a></div></footer>
 <div class="sticky"><a class="btn btn-gold" href="https://www.betlegendpicks.com/pro/app/" data-track="sticky_free">Start free</a><a class="btn btn-ghost" href="#pricing" data-track="sticky_pricing">Pricing</a></div>
 
 <script>
@@ -232,10 +242,9 @@ track('landing_view',{page:'pro'});
 var seen={};document.querySelectorAll('section').forEach(function(s){if(!s.id)return;new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&!seen[s.id]){seen[s.id]=1;track('section_view',{section:s.id})}})},{threshold:.35}).observe(s)});
 /* clicks */
 document.addEventListener('click',function(ev){var a=ev.target.closest('[data-track]');if(!a)return;var n=a.getAttribute('data-track');
- if(a.hasAttribute('data-plan')){track('pricing_click',{plan:a.getAttribute('data-plan')});track('checkout_start',{plan:a.getAttribute('data-plan'),dest:'tmr_checkout'})}
- else if(/free/.test(n)){track('free_signup_click',{where:n})}
+ if(a.hasAttribute('data-plan')){track('pricing_click',{plan:a.getAttribute('data-plan')});track('plan_handoff',{plan:a.getAttribute('data-plan'),dest:'tmr_pricing'})}
+ else if(/free/.test(n)){track('free_tool_click',{where:n})}
  else track('cta_click',{where:n})});
-document.getElementById('ask').addEventListener('submit',function(e){e.preventDefault();track('own_query_submit',{len:document.getElementById('askin').value.length});track('free_signup_click',{where:'own_query'});location.href='https://www.betlegendpicks.com/pro/app/'});
 document.querySelectorAll('.faq details').forEach(function(d){d.addEventListener('toggle',function(){if(d.open)track('faq_open',{q:d.querySelector('summary').textContent})})});
 /* purchase: fired on the TMR success page, see tmr_purchase_snippet.html */
 
@@ -250,7 +259,7 @@ var chips=document.getElementById('chips'),res=document.getElementById('res');
 function show(i){
  var d=D[i];document.getElementById('q').textContent='"'+d.k+'"';
  [].forEach.call(chips.children,function(c,j){c.setAttribute('aria-pressed',j===i)});
- res.innerHTML=d.m.map(function(m){var p=(100*m[2]/(m[2]+m[3])).toFixed(1);return '<div class="rc"><h3>'+m[0]+'</h3><div class="rec">'+m[1]+'</div><div class="bar"><i data-w="'+p+'"></i></div><div class="pct"><b>'+p+'%</b> win rate, pushes excluded</div></div>'}).join('')+'<div class="rc"><h3>Sample</h3><div class="rec">'+d.n.toLocaleString()+'</div><div class="pct">games matched · '+d.s+'</div></div>';
+ res.innerHTML=d.m.map(function(m){var p=(100*m[2]/(m[2]+m[3])).toFixed(1);return '<div class="rc"><h3>'+m[0]+'</h3><div class="rec">'+m[1]+'</div><div class="bar"><i data-w="'+p+'"></i></div><div class="pct"><b>'+p+'%</b> of decisions, ties and pushes excluded</div></div>'}).join('')+'<div class="rc"><h3>Sample</h3><div class="rec">'+d.n.toLocaleString()+'</div><div class="pct">games matched · '+d.s+'</div></div>';
  document.getElementById('src').textContent='Real output of the tool on 5 December 2026. Historical results only, not a prediction.';
  requestAnimationFrame(function(){requestAnimationFrame(function(){[].forEach.call(res.querySelectorAll('.bar i'),function(b){b.style.width=b.getAttribute('data-w')+'%'})})});
 }
