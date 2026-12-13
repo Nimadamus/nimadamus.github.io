@@ -6,7 +6,7 @@
  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
  <title>Free Expected Value Calculator for Sports Betting | BetLegend</title>
- <meta name="description" content="Is your bet worth taking? This free EV calculator shows your exact edge in seconds. Enter odds and win probability to find +EV bets instantly."/>
+ <meta name="description" content="Estimate expected profit or loss from American odds, stake and win probability. Compare the break-even rate and test how sensitive your result is to small changes."/>
  <meta name="keywords" content="expected value calculator, EV calculator, sports betting EV, positive EV betting, expected value sports betting"/>
  <meta name="robots" content="index, follow">
  <meta name="author" content="BetLegend Picks">
@@ -95,7 +95,7 @@
  "name": "What EV percentage is considered good?",
  "acceptedAnswer": {
  "@type": "Answer",
- "text": "Any positive EV is mathematically worth betting. Professional bettors typically target edges of 2-5%. Even 1-2% edges are valuable at sufficient volume because they compound over time."
+ "text": "A positive estimate depends on the accuracy of the assumed win probability. A small error can reverse the result. Compare several plausible probabilities before drawing a conclusion."
  }
  }
  ]
@@ -555,6 +555,12 @@
  gtag('config', 'G-QS8L5TDNLY');
  </script>
 <link rel="stylesheet" href="/site-navbar.css">
+<style>
+#evExamples{display:flex;gap:10px;flex-wrap:wrap}
+#evExamples button{background:#162433;color:#ffe0a0;border:1px solid #a78950;border-radius:8px;font-size:16px;min-height:46px;padding:10px 16px;cursor:pointer}
+#evResults{scroll-margin-top:108px}
+#evError:empty{display:none}
+</style>
 </head>
 <body>
 <script src="/scripts/site-navbar.js" defer></script>
@@ -603,23 +609,25 @@
 
  <div class="ev-field">
  <label for="evProb">Your Estimated Win Probability (%)</label>
- <input type="number" id="evProb" placeholder="55" min="1" max="99" step="0.1">
+ <input type="number" id="evProb" placeholder="55" min="1" max="99" step="any">
  <p class="ev-field-hint">Your best estimate of the true likelihood this bet wins.</p>
  </div>
 
  <div class="ev-field">
  <label for="evStake">Stake ($) <span style="color:#556;font-weight:400;font-size:0.82rem;">&mdash; optional, defaults to $1</span></label>
- <input type="number" id="evStake" placeholder="100" min="0" step="1">
+ <input type="number" id="evStake" placeholder="100" min="0.01" step="0.01">
  </div>
 
+ <p id="evError" role="alert" style="color:#ffb99f;margin:8px 0"></p>
  <button class="ev-calc-btn" onclick="calcEV()">Calculate EV</button>
  </div>
 
  <!-- ========== RESULTS ========== -->
- <div id="evResults" class="ev-results">
+ <div id="evResults" class="ev-results" aria-live="polite" aria-atomic="true">
  <div id="evVerdict" class="ev-verdict zero">
  <div id="evVerdictLabel" class="ev-verdict-label">--</div>
  <p id="evVerdictExplain" class="ev-verdict-explain"></p>
+ <p id="evSensitivity" style="margin:12px auto;line-height:1.5;font-size:15px"></p>
  </div>
 
  <div class="ev-metrics">
@@ -632,7 +640,7 @@
  <div class="ev-metric-value" id="mYours">--</div>
  </div>
  <div class="ev-metric">
- <div class="ev-metric-label">Your Edge</div>
+ <div class="ev-metric-label">Probability gap</div>
  <div class="ev-metric-value" id="mEdge">--</div>
  </div>
  <div class="ev-metric">
@@ -687,24 +695,30 @@
  <!-- ========== SECTION 3: Worked Examples ========== -->
  <div class="ev-section">
  <h2>Worked Examples</h2>
+ <p>Try the examples with a hypothetical $100 stake. Choosing one replaces the current inputs.</p>
+ <div id="evExamples">
+   <button type="button" data-price="-110" data-estimate="55">−110 at 55%</button>
+   <button type="button" data-price="200" data-estimate="38">+200 at 38%</button>
+   <button type="button" data-price="-200" data-estimate="62">−200 at 62%</button>
+ </div>
 
  <div class="ev-example">
  <h4>Standard Spread Bet: -110 Odds, 55% Win Probability</h4>
- <p>The implied probability at -110 is 52.4%. Your 55% estimate gives you a 2.6% edge. On a $100 stake, the EV comes out to roughly +$5.00 per bet. That's a clear +EV situation.</p>
+ <p>At −110, a $100 stake pays $90.91 in profit on a win. At an estimated 55% win probability, expected profit is $5.00. Lower the estimate to 52% and the expected result falls to −$0.73.</p>
  </div>
 
  <div class="ev-example">
  <h4>Underdog Moneyline: +200 Odds, 38% Win Probability</h4>
- <p>The implied probability at +200 is 33.3%. Your 38% estimate means a 4.7% edge. Even though this bet loses more often than it wins, the payout when it hits more than covers the losses. EV is positive.</p>
+ <p>At +200, the break-even rate is 33.33%. With a 38% win estimate, the expected profit on $100 is 0.38 × $200 minus 0.62 × $100, or $14.</p>
  </div>
 
  <div class="ev-example">
  <h4>Trap Favorite: -200 Odds, 62% Win Probability</h4>
- <p>The implied probability at -200 is 66.7%. Your 62% estimate is below the implied line. You think the team wins less often than the odds require. This is -EV no matter how likely the team is to win this specific game. The price is wrong for you.</p>
+ <p>At −200, a $100 stake returns $50 in profit on a win. A 62% win estimate gives 0.62 × $50 minus 0.38 × $100, or a $7 expected loss.</p>
  </div>
 
  <div class="ev-note insight">
- <p><strong>What the calculator output tells you:</strong> The verdict (+EV or -EV) answers whether to bet. The edge percentage tells you how much value you're getting. The dollar EV tells you what the average return looks like at your stake size.</p>
+ <p><strong>Reading the result.</strong> Probability edge is the difference from the break-even win rate, in percentage points. EV per dollar measures estimated profit or loss for each dollar at risk. Neither number establishes that the win estimate is reliable.</p>
  </div>
  </div>
 
@@ -720,20 +734,20 @@
  <th>Odds</th>
  <th>Implied Prob</th>
  <th>Your Estimate</th>
- <th>Edge</th>
+ <th>Gap (pp)</th>
  <th>EV Status</th>
  </tr>
  </thead>
  <tbody>
- <tr><td>-110</td><td>52.4%</td><td>55.0%</td><td>+2.6%</td><td style="color:#00ff88;">+EV</td></tr>
- <tr><td>+150</td><td>40.0%</td><td>45.0%</td><td>+5.0%</td><td style="color:#00ff88;">+EV</td></tr>
- <tr><td>-150</td><td>60.0%</td><td>58.0%</td><td>-2.0%</td><td style="color:#ff4444;">-EV</td></tr>
- <tr><td>+110</td><td>47.6%</td><td>47.0%</td><td>-0.6%</td><td style="color:#ff4444;">-EV</td></tr>
- <tr><td>+300</td><td>25.0%</td><td>30.0%</td><td>+5.0%</td><td style="color:#00ff88;">+EV</td></tr>
+ <tr><td>-110</td><td>52.4%</td><td>55.0%</td><td>+2.6</td><td style="color:#00ff88;">+EV</td></tr>
+ <tr><td>+150</td><td>40.0%</td><td>45.0%</td><td>+5.0</td><td style="color:#00ff88;">+EV</td></tr>
+ <tr><td>-150</td><td>60.0%</td><td>58.0%</td><td>-2.0</td><td style="color:#ff4444;">-EV</td></tr>
+ <tr><td>+110</td><td>47.6%</td><td>47.0%</td><td>-0.6</td><td style="color:#ff4444;">-EV</td></tr>
+ <tr><td>+300</td><td>25.0%</td><td>30.0%</td><td>+5.0</td><td style="color:#00ff88;">+EV</td></tr>
  </tbody>
  </table>
 
- <p>The +300 row is worth studying. That bet loses 70% of the time. Most bettors would dismiss it as too risky. But the math is clear: a 5% edge is a 5% edge regardless of the win rate. The payout structure compensates for the lower hit rate. This is the gap between how recreational bettors evaluate bets (will it win?) and how serious bettors evaluate them (is the price right?).</p>
+ <p>The +150 and +300 examples have the same five-point probability edge. At +150, a $100 stake has expected profit of $12.50. At +300 it is $20. The difference comes from the payout.</p>
 
  <p>Single-bet results are noise. EV is signal. The only way to evaluate whether you're making sound bets is to track your EV over time and see whether your actual results converge toward it. Our <a href="records.html" style="color:#00ff88;text-decoration:none;border-bottom:1px solid rgba(0,255,136,0.3);">verified pick records</a> show exactly this kind of tracking in practice across every sport we cover.</p>
  </div>
@@ -755,7 +769,7 @@
  <p>This is the hardest problem in sports betting. You think you're a 56% bettor, but you're actually at 52%. That 4% gap turns profitable EV assessments into losing ones because every calculation is built on your probability estimate. Track your results, compare estimates to outcomes, and adjust. Honesty with your own numbers is non-negotiable.</p>
 
  <div class="ev-note caution">
- <p><strong>Calibration matters:</strong> Even professional bettors sustain win rates of 53-57% on standard -110 lines. If your estimated win rates consistently exceed 60%, your estimates likely need recalibrating rather than your bet sizing increasing.</p>
+ <p><strong>Check calibration.</strong> Group past estimates into ranges. Compare the observed win rate for each range with its predicted rate. Small groups are more sensitive to individual results.</p>
  </div>
  </div>
 
@@ -763,7 +777,7 @@
  <div class="ev-section">
  <h2>EV and Bet Sizing: The Connection</h2>
 
- <p>EV answers whether a bet is worth taking. It does not answer how much to wager. Those are two separate questions, and conflating them is a common and expensive mistake.</p>
+ <p>EV describes an average under your assumptions. It does not specify a stake or the amount you could lose over a short series.</p>
 
  <p>A bet with a 1% edge and a bet with a 7% edge are both +EV, but they don't deserve the same stake. Larger edges justify larger bets. Smaller edges justify smaller ones. The mathematical framework for sizing bets proportional to your edge is the <a href="kelly-criterion.html">Kelly Criterion</a>, which takes your EV assessment and translates it into a specific percentage of your bankroll to wager.</p>
 
@@ -776,7 +790,7 @@
 
  <p>Expected value is not a prediction about what will happen on a single bet. It's a statement about what would happen across many bets at the same odds and probability. That distinction is the entire foundation of serious sports betting.</p>
 
- <p>Every bet you place is either +EV or -EV before the game starts. The outcome doesn't change which one it was. A +EV bet that loses was still the right decision. A -EV bet that wins was still the wrong one. If you can internalize that, you're thinking about betting the way professionals do.</p>
+ <p>An outcome alone cannot validate the probability used before a game. Save the estimate and the quoted odds before kickoff so you can evaluate both later.</p>
 
  <p>Use this calculator before you bet. It takes a few seconds. Over time, those seconds are the difference between being on the right side of the math and the wrong one.</p>
  </div>
@@ -807,7 +821,7 @@
 
  <div class="ev-faq-item">
  <h3>What EV percentage is considered good?</h3>
- <p>Any positive EV is mathematically sound. Professional bettors typically target 2-5% edges. Even 1-2% edges are valuable at volume because they compound over a large sample of bets.</p>
+ <p>A positive estimate depends on the accuracy of the assumed win probability. A small error can reverse the result. Compare several plausible probabilities before drawing a conclusion.</p>
  </div>
  </div>
 
@@ -825,14 +839,48 @@
 </div>
 
 <script>
-function calcEV() {
- var odds = parseFloat(document.getElementById('evOdds').value);
- var prob = parseFloat(document.getElementById('evProb').value) / 100;
- var stakeVal = document.getElementById('evStake').value;
- var stake = stakeVal && parseFloat(stakeVal) > 0 ? parseFloat(stakeVal) : 1;
+document.querySelectorAll('#evExamples button').forEach(button => {
+ button.addEventListener('click', () => {
+   document.getElementById('evOdds').value = button.dataset.price;
+   document.getElementById('evProb').value = button.dataset.estimate;
+   document.getElementById('evStake').value = '100';
+   showImplied();
+   calcEV();
+ });
+});
 
- if (!odds || isNaN(odds) || odds === 0) { alert('Enter valid American odds.'); return; }
- if (!prob || prob <= 0 || prob >= 1) { alert('Win probability must be between 1% and 99%.'); return; }
+function resetEV() {
+ document.getElementById('evResults').classList.remove('visible');
+ document.getElementById('evAfterLinks').style.display = 'none';
+ document.getElementById('evError').textContent = '';
+ document.querySelectorAll('.ev-calc input').forEach(el => el.removeAttribute('aria-invalid'));
+}
+
+function invalidEV(el, message) {
+ el.setAttribute('aria-invalid', 'true');
+ document.getElementById('evError').textContent = message;
+ el.focus();
+}
+
+function evMoney(value) {
+ const scaled = Math.abs(value) * 100;
+ const cents = Math.round(scaled + Number.EPSILON * Math.max(1, scaled) * 8);
+ return (value < 0 ? '-' : '+') + '$' + (cents / 100).toFixed(2);
+}
+function calcEV() {
+ resetEV();
+ const price = document.getElementById('evOdds');
+ const estimate = document.getElementById('evProb');
+ const amount = document.getElementById('evStake');
+ const odds = price.valueAsNumber;
+ const prob = estimate.valueAsNumber / 100;
+ const stake = amount.value === '' ? 1 : amount.valueAsNumber;
+ if (!Number.isSafeInteger(odds) || Math.abs(odds) < 100)
+   return invalidEV(price, 'Use whole American odds of −100 or lower, or +100 or higher.');
+ if (!Number.isFinite(prob) || prob < 0.01 || prob > 0.99)
+   return invalidEV(estimate, 'Enter a win probability from 1% through 99%.');
+ if (!amount.validity.valid || !Number.isFinite(stake) || stake <= 0 || stake > Number.MAX_SAFE_INTEGER / 100)
+   return invalidEV(amount, 'Enter a positive stake in dollars and cents, or leave it blank for $1.');
 
  // Implied probability
  var implied;
@@ -849,21 +897,22 @@ function calcEV() {
  var profit = stake * (dec - 1);
  var ev = (prob * profit) - ((1 - prob) * stake);
  var evPer = ev / stake;
+ if (Math.abs(evPer) < 1e-12) { ev = 0; evPer = 0; edge = 0; }
 
  // Populate metrics
  document.getElementById('mImplied').textContent = (implied * 100).toFixed(1) + '%';
  document.getElementById('mYours').textContent = (prob * 100).toFixed(1) + '%';
 
  var edgeEl = document.getElementById('mEdge');
- edgeEl.textContent = (edge >= 0 ? '+' : '') + (edge * 100).toFixed(1) + '%';
+ edgeEl.textContent = (edge >= 0 ? '+' : '') + (edge * 100).toFixed(2) + ' pp';
  edgeEl.className = 'ev-metric-value ' + (edge >= 0 ? 'pos' : 'neg');
 
  var perEl = document.getElementById('mEvPer');
- perEl.textContent = (evPer >= 0 ? '+' : '') + '$' + Math.abs(evPer).toFixed(4);
+ perEl.textContent = (evPer >= 0 ? '+' : '-') + '$' + Math.abs(evPer).toFixed(4);
  perEl.className = 'ev-metric-value ' + (evPer >= 0 ? 'pos' : 'neg');
 
  var totalEl = document.getElementById('mEvTotal');
- totalEl.textContent = (ev >= 0 ? '+' : '-') + '$' + Math.abs(ev).toFixed(2);
+ totalEl.textContent = evMoney(ev);
  totalEl.className = 'ev-metric-value ' + (ev >= 0 ? 'pos' : 'neg');
 
  // Verdict
@@ -871,24 +920,34 @@ function calcEV() {
  var vLabel = document.getElementById('evVerdictLabel');
  var vExplain = document.getElementById('evVerdictExplain');
 
- if (ev > 0.001) {
+ if (evPer > 0) {
  vBox.className = 'ev-verdict pos';
  vLabel.textContent = '+EV \u2014 Positive Expected Value';
- vExplain.textContent = 'Your estimated probability (' + (prob*100).toFixed(1) + '%) exceeds the implied probability (' + (implied*100).toFixed(1) + '%) by ' + (edge*100).toFixed(1) + ' points. This bet has a mathematical edge.';
- } else if (ev < -0.001) {
+ vExplain.textContent = 'Your estimated probability (' + (prob*100).toFixed(1) + '%) exceeds the implied probability (' + (implied*100).toFixed(1) + '%) by ' + (edge*100).toFixed(1) + ' points. This estimate depends on your probability assumption.';
+ } else if (evPer < 0) {
  vBox.className = 'ev-verdict neg';
  vLabel.textContent = '\u2212EV \u2014 Negative Expected Value';
- vExplain.textContent = 'The implied probability (' + (implied*100).toFixed(1) + '%) exceeds your estimate (' + (prob*100).toFixed(1) + '%) by ' + Math.abs(edge*100).toFixed(1) + ' points. The sportsbook has the edge on this bet.';
+ vExplain.textContent = 'The implied probability (' + (implied*100).toFixed(1) + '%) exceeds your estimate (' + (prob*100).toFixed(1) + '%) by ' + Math.abs(edge*100).toFixed(1) + ' points. At that estimate, the expected return is negative.';
  } else {
  vBox.className = 'ev-verdict zero';
  vLabel.textContent = 'Breakeven';
  vExplain.textContent = 'Your estimate matches the implied probability. No edge in either direction.';
  }
 
+ // Illustrate estimation error without assuming a confidence interval.
+ const low = Math.max(0, prob - 0.02);
+ const high = Math.min(1, prob + 0.02);
+ const scenario = p => {
+   const net = stake * (p * dec - 1);
+   return (p * 100).toFixed(2) + '% → ' + evMoney(net);
+ };
+ document.getElementById('evSensitivity').textContent =
+   'If your estimate moves by two percentage points (pp), capped at 0–100%, expected profit changes as follows. ' +
+   scenario(low) + '  /  ' + scenario(high) + '. Assumes no pushes. This is an average across repeated bets.';
  // Show results
  var r = document.getElementById('evResults');
  r.classList.add('visible');
- r.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+ r.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
 
  // Show post-calc links
  document.getElementById('evAfterLinks').style.display = 'block';
@@ -897,7 +956,7 @@ function calcEV() {
 function showImplied() {
  var odds = parseFloat(document.getElementById('evOdds').value);
  var el = document.getElementById('impliedLine');
- if (!odds || isNaN(odds) || odds === 0) { el.textContent = ''; return; }
+ if (!Number.isSafeInteger(odds) || Math.abs(odds) < 100) { el.textContent = ''; return; }
  var imp;
  if (odds > 0) { imp = 100 / (odds + 100); }
  else { imp = Math.abs(odds) / (Math.abs(odds) + 100); }
@@ -908,7 +967,9 @@ function showImplied() {
 document.addEventListener('DOMContentLoaded', function() {
  var inputs = document.querySelectorAll('.ev-calc input');
  inputs.forEach(function(inp) {
- inp.addEventListener('keypress', function(e) {
+ inp.setAttribute('aria-describedby', 'evError');
+ inp.addEventListener('input', resetEV);
+ inp.addEventListener('keydown', function(e) {
  if (e.key === 'Enter') calcEV();
  });
  });
