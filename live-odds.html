@@ -31,7 +31,7 @@
  --green: #39FF14;
  --red: #FF3131;
  --text: #ffffff;
- --muted: #888;
+ --muted: #c5d0dc;
 }
 
 * {
@@ -527,6 +527,24 @@ body {
 .odds-row .best-badge{display:inline-block}
 @media(max-width:660px){.game-card .odds-grid{grid-template-columns:minmax(0,1fr)}}
 </style>
+<style>
+@media(max-width:768px){
+ body:has(header.nav.blp-standard-nav){padding-top:0!important}
+ header.nav.blp-standard-nav{position:relative!important}
+
+ .controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 12px}
+ .controls .sport-btn{min-width:0;padding:10px 2px;font-size:14px;min-height:44px}
+}
+</style>
+<style>
+.header{background:#10171e;border-bottom:1px solid #425260}
+.header h1{font:800 clamp(1.65rem,5vw,2.5rem)/1.12 system-ui;color:#fff5df;text-shadow:none;letter-spacing:.015em}
+.header .tagline{color:#ffd88a;letter-spacing:.06em;font:700 .9rem/1.4 system-ui}
+.controls .sport-btn{border-color:#697689;color:#f0f3fa;box-shadow:none}
+.controls .sport-btn.active{background:#f3c16a;color:#131313;border-color:#f3c16a;box-shadow:none}
+.controls .sport-btn:focus-visible{outline:3px solid #ffdc90;outline-offset:4px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
 <script src="/scripts/site-navbar.js" defer></script>
@@ -558,13 +576,14 @@ body {
 </div>
 </nav>
 
+<main aria-label="Sportsbook price comparison">
 <div class="header">
  <h1>LIVE ODDS LINE SHOPPING</h1>
  <p class="tagline">Compare prices for the same line</p>
 </div>
 
 <div style="max-width: 900px; margin: 20px auto 10px; padding: 0 20px; color: #ccc; font-size: 16px; line-height: 1.8; text-align: center;">
-<p>A gold badge marks the best price among at least two books quoting the same side and point value. Ties share the badge. Availability varies by market. <a href="line-shopping-guide.html" style="color: #00e0ff; text-decoration: none; border-bottom: 1px solid rgba(0,224,255,0.3);">Learn why line shopping matters</a>.</p>
+<p>Gold marks the best price for the same side and line when at least two books have updates within five minutes. Ties share the badge. Older or undated quotes are excluded from comparisons. Availability varies by market. <a href="line-shopping-guide.html" style="color: #00e0ff; text-decoration: none; border-bottom: 1px solid rgba(0,224,255,0.3);">Learn why line shopping matters</a>.</p>
 </div>
 
 <div class="controls">
@@ -591,6 +610,7 @@ body {
  <p>Times use your local time zone. A refresh tells you when this page received the feed. Quotes may be older. Confirm the line and settlement rules with the book.</p>
 </div>
 
+</main>
 <div style="text-align: center; margin-top: 40px;">
  <a href="index.html" style="color: var(--accent); text-decoration: none; font-weight: 700; font-size: 16px;">Back to Home</a>
 </div>
@@ -661,31 +681,39 @@ function formatOdds(odds) {
 }
 
 function marketRows(books, type, sides) {
+ const now = Date.now();
+ const current = stamp => Number.isFinite(stamp) && stamp <= now && now-stamp < 300000;
  const groups = new Map();
- const updates = new Map();
  for (const book of books) {
-   const market = book.markets?.find(m => m.key === type);
+   if (!book || typeof book.key !== 'string' || !Array.isArray(book.markets)) continue;
+   const market = book.markets.find(m => m && m.key === type);
    if (!book.key || !market) continue;
    const stamp = Date.parse(market.last_update || book.last_update);
-   updates.set(book.key, Number.isFinite(stamp) ? new Date(stamp).toLocaleString() : 'Unknown');
+   if (!Array.isArray(market.outcomes)) continue;
    for (const outcome of market.outcomes || []) {
-     if (!sides.includes(outcome.name) || !Number.isSafeInteger(outcome.price) || Math.abs(outcome.price) < 100) continue;
+     if (!outcome || !sides.includes(outcome.name) || !Number.isSafeInteger(outcome.price) || Math.abs(outcome.price) < 100) continue;
      const point = type === 'h2h' ? null : outcome.point;
      if (type !== 'h2h' && !Number.isFinite(point)) continue;
      const key = JSON.stringify([outcome.name,point]);
      if (!groups.has(key)) groups.set(key,{name:outcome.name,point,quotes:new Map()});
-     groups.get(key).quotes.set(book.key, outcome.price);
+     const quotes = groups.get(key).quotes;
+     const prior = quotes.get(book.key);
+     if (!prior || (Number.isFinite(stamp) && (!Number.isFinite(prior.stamp) || stamp > prior.stamp)))
+       quotes.set(book.key,{price:outcome.price,stamp});
    }
  }
  const ordered = [...groups.values()].sort((a,b) => sides.indexOf(a.name)-sides.indexOf(b.name) || a.point-b.point);
  return ordered.map(({name,point,quotes}) => {
    const line = point === null ? '' : ' ' + (type === 'spreads' && point > 0 ? '+' : '') + point;
-   const offers = [...quotes].sort((a,b) => b[1]-a[1]);
-   const rows = offers.map(([book,price]) => {
-     const best = offers.length > 1 && price === offers[0][1];
+   const offers = [...quotes].sort((a,b) => Number(current(b[1].stamp))-Number(current(a[1].stamp)) || b[1].price-a[1].price);
+   const eligible = offers.filter(([,q])=>current(q.stamp));
+   const rows = offers.map(([book,{price,stamp}]) => {
+     const best = current(stamp) && eligible.length > 1 && price === eligible[0][1].price;
+     const updated = Number.isFinite(stamp) ? new Date(stamp).toLocaleString() : 'Time unavailable';
+     const label = current(stamp) ? updated : updated + ' · Excluded';
      return '<div class="odds-row' + (best ? ' best' : '') + '">' +
        '<span><span class="book-name">' + escapeLabel(formatBookmakerName(book)) + '</span>' +
-       '<small style="display:block;color:var(--muted)">Feed update · ' + escapeLabel(updates.get(book)) + '</small></span>' +
+       '<small style="display:block;color:var(--muted)">Feed update · ' + escapeLabel(label) + '</small></span>' +
        '<span><span class="odds-value ' + (price>0?'positive':'negative') + '">' + formatOdds(price) +
        '</span>' + (best ? ' <span class="best-badge">BEST</span>' : '') + '</span></div>';
    });
@@ -760,6 +788,33 @@ function renderOdds(games) {
 }
 
 let pendingOdds;
+let visibleFeed = null;
+let expiryTimer;
+function clearFeed() {
+ clearTimeout(expiryTimer);
+ visibleFeed = null;
+}
+function checkAges() {
+ clearTimeout(expiryTimer);
+ if (!visibleFeed) return;
+ const {games,received} = visibleFeed;
+ const stamp = document.getElementById('last-update');
+ if (Date.now()-received>=300000 || Date.now()<received) {
+   clearFeed();
+   document.getElementById('games-container').style.display='none';
+   const notice=document.getElementById('loading');
+   notice.textContent='Board expired. Waiting for a new feed.';
+   notice.style.display='block';
+   stamp.textContent='';
+   return;
+ }
+ renderOdds(games);
+ stamp.textContent='Feed received '+new Date(received).toLocaleString()+' · Refreshes every minute while visible';
+ const times=games.flatMap(g=>(g.bookmakers||[]).flatMap(b=>Array.isArray(b?.markets)?b.markets.map(m=>Date.parse(m?.last_update || b.last_update)):[]));
+ const next=times.reduce((n,t)=>t+300000>Date.now()?Math.min(n,t+300000):n,received+300000);
+ expiryTimer=setTimeout(checkAges,Math.max(50,next-Date.now()+5));
+}
+document.addEventListener('visibilitychange',()=>{ if (!document.hidden) checkAges(); });
 async function loadOdds() {
  const recent = new AbortController();
  if (pendingOdds) pendingOdds.abort();
@@ -770,10 +825,15 @@ async function loadOdds() {
  try {
    const games = await fetchOdds(currentSport, recent.signal);
    if (pendingOdds !== recent) return;
-   if (!games.length) stamp.textContent = '';
-   renderOdds(games);
+   clearFeed();
+   const valid=games.filter(g=>g && typeof g.home_team==='string' && typeof g.away_team==='string' && g.home_team && g.away_team && Number.isFinite(Date.parse(g.commence_time)) && Array.isArray(g.bookmakers));
+   if (games.length && !valid.length) throw Error('Malformed odds feed');
+   if (!valid.length) {stamp.textContent='';renderOdds([]);return;}
+   visibleFeed={games:valid,received:Date.now()};
+   checkAges();
  } catch {
    if (pendingOdds !== recent) return;
+   clearFeed();
    document.getElementById('games-container').style.display = 'none';
    stamp.textContent = '';
    status.style.display = 'block';
@@ -785,6 +845,7 @@ async function loadOdds() {
 }
 function changeSport(sport, selected) {
  if (sport === currentSport) return;
+ clearFeed();
  currentSport = sport;
  document.querySelectorAll('.sport-btn').forEach(btn => {
    btn.classList.toggle('active',btn === selected);
