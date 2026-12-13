@@ -65,6 +65,22 @@ def section(heading, items):
     )
 
 
+def hub_months(items):
+    """Group existing daily snapshots without building new destination pages."""
+    from datetime import date
+    groups = {}
+    for href, _ in items:
+        day = date.fromisoformat(href[-15:-5])
+        groups.setdefault(day.strftime("%B %Y"), []).append(
+            f'<li><a href="/{href}">{day.isoformat()}</a></li>')
+    if not groups:
+        raise ValueError("No hub snapshots found")
+    months = [f'<details><summary>{month} ({len(links)})</summary><ul>{"".join(links)}</ul></details>'
+              for month, links in groups.items()]
+    return ('<section id="hub-days" class="static-archive-links"><h2>Browse all saved dates</h2>\n'
+            + "\n".join(months) + "\n</section>")
+
+
 def main():
     files = set(os.listdir(ROOT))
 
@@ -76,7 +92,7 @@ def main():
     p = os.path.join(ROOT, 'handicapping-hub-archive.html')
     txt = read(p)
     txt = replace_marked(txt, 'STATIC-HUB-ARCHIVE-LINKS',
-                         section('Daily Handicapping Hub Archive', items))
+                         hub_months(items))
     write(p, txt)
     print(f'handicapping-hub-archive.html: {len(items)} static links')
 

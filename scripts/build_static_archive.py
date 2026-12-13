@@ -105,8 +105,102 @@ def disk_scan(pages):
     return pages
 
 
+ARCHIVE_CONTROLS = """<p class="intro">Search historical write-ups, game previews and matchup records. Dates on rolling research pages reflect updates. For old lines and injury reports, browse <a class="home" href="handicapping-hub-archive.html">daily boards</a>. For grades, check <a class="home" href="records.html">results by sport</a>.</p>
+<form id="archive-filters" hidden>
+ <label>Find a team or matchup<input type="search" id="find-game" placeholder="e.g. Rangers" maxlength="100"></label>
+ <label>Section<select id="find-sport"><option value="">All sections</option></select></label>
+ <label>Month<select id="find-month"><option value="">Any month</option></select></label>
+ <button type="reset">Clear</button>
+</form>
+<p role="status" id="found-games"></p>"""
+ARCHIVE_CSS = """#denver-game-five summary{cursor:pointer;color:#ffcf74}
+#denver-game-five p{line-height:1.6}
+#archive-filters:not([hidden]){display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+#archive-filters label{flex:1 1 155px;color:#e6dccb;font-size:14px}
+#archive-filters label:first-child{flex-grow:2}
+#archive-filters :is(input,select,button){display:block;width:100%;box-sizing:border-box;margin-top:5px;min-height:46px;border:1px solid #786447;background:#171a20;color:#fff;padding:8px;border-radius:6px;font-size:16px}
+#archive-filters button{width:auto;padding:8px 20px;background:#e8b85c;color:#18130b;cursor:pointer}
+#found-games,.ca-count,.ca-list .ca-date{color:#cfbfaa}
+.ca-list a{overflow-wrap:anywhere}
+@media(max-width:680px){.ca-list a{display:block;padding:10px 0}h1{font-size:26px;overflow-wrap:anywhere}}"""
+ARCHIVE_SCRIPT = r"""<script>
+(() => {
+ const form = document.querySelector('#archive-filters');
+ const query = form.querySelector('#find-game');
+ const sport = form.querySelector('#find-sport');
+ const month = form.querySelector('#find-month');
+ const months = new Set();
+ const normalize = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+ const groups = Array.from(document.querySelectorAll('.ca-list'), list => {
+   const heading = list.previousElementSibling;
+   const name = heading.firstChild.textContent.trim();
+   sport.add(new Option(name, name));
+   const rows = Array.from(list.children, item => {
+     const date = item.querySelector('.ca-date').textContent.slice(0,7);
+     if (/^\d{4}-\d{2}$/.test(date)) months.add(date);
+     return {item, date, text:normalize(item.querySelector('summary, a').textContent)};
+   });
+   return {heading, name, list, rows};
+ });
+ [...months].sort().reverse().forEach(m => month.add(new Option(m,m)));
+ function filter() {
+   const terms = normalize(query.value.trim()).split(/\s+/);
+   let total = 0;
+   for (const group of groups) {
+     let count = 0;
+     const include = !sport.value || sport.value === group.name;
+     for (const row of group.rows) {
+       const match = include && (!month.value || month.value === row.date) && terms.every(term => row.text.includes(term));
+       if (row.item.hidden === match) row.item.hidden = !match;
+       if (match) count++;
+     }
+     group.list.hidden = group.heading.hidden = !count;
+     group.heading.querySelector('.ca-count').textContent = count;
+     total += count;
+   }
+   document.getElementById('found-games').textContent = total ? total.toLocaleString() + (total === 1 ? ' article' : ' articles') : 'No articles match. Clear a filter or try another team.';
+ }
+ form.addEventListener('input', filter);
+ form.addEventListener('submit', event => event.preventDefault());
+ form.addEventListener('reset', () => setTimeout(filter, 0));
+ window.addEventListener('pageshow', filter);
+ form.hidden = false;
+ filter();
+})();
+</script>"""
+
+
+# These old routes lead to unrelated matchups. Leave the routes untouched.
+# The dated board below is sourced from the page body at Git 748da93a8a.
+DENVER_SLUG = "wolves-vs-nuggets-nba-analysis-stats-preview.html"
+SOCCER_STUB = "arsenal-sporting-bayern-real-madrid-second-leg-soccer.html"
+SOCCER_REVIEW = "bayern-real-madrid-classic-rivalry-arsenal-sporting-ucl-quarterfinals-soccer.html"
+NHL_BOARD = "nhl-predictions-best-bets-tonight-v3.html"
+DENVER_NOTE = """<li><details id="denver-game-five">
+<summary>Timberwolves (Wolves) at Nuggets · Game 5 preview excerpt</summary>
+<p>The April 27 preview listed Minnesota ahead 3–1 in the series. It quoted Denver at −11.5, Denver −550 and Minnesota +400 on the moneyline, and a total of 221.5.</p>
+<p>At those prices, the implied probabilities were 84.62% and 20.00%. Their sum exceeds 100% by 4.62 percentage points. This illustrates the margin built into a two-sided market. These are archived quotes, not closing prices or graded picks.</p>
+<a href="nuggets-vs-timberwolves-nba-betting-history.html">See regular-season matchup history</a>
+</details><span class="ca-date">2026-04-27</span></li>"""
+
+
+def archive_row(pg, meta):
+    if pg == DENVER_SLUG:
+        return "    " + DENVER_NOTE
+    return (f'    <li><a href="{esc(pg)}">{esc(meta.get("title") or pg)}</a>'
+            f'<span class="ca-date">{esc(meta.get("date") or "")}</span></li>')
+
+
 def main():
     pages = disk_scan(from_data())
+    if SOCCER_REVIEW in pages:
+        pages.pop(SOCCER_STUB, None)
+        pages[SOCCER_REVIEW]["title"] = "Arsenal vs Sporting CP and Bayern Munich vs Real Madrid · Champions League second legs"
+    if NHL_BOARD in pages:
+        pages[NHL_BOARD]["title"] = "NHL · Blue Jackets at Devils, Maple Leafs at Oilers and five more matchups"
+    if "soccer.html" in pages:
+        pages["soccer.html"] = {"title": "Current soccer slate and odds", "date": ""}
+    pages[DENVER_SLUG] = {"title": "Timberwolves at Nuggets", "date": "2026-04-27"}
     groups = {}
     for pg, meta in pages.items():
         groups.setdefault(sport_for(pg), []).append((pg, meta))
@@ -118,10 +212,7 @@ def main():
         if not items:
             continue
         items.sort(key=lambda x: x[1].get("date") or "", reverse=True)
-        lis = "\n".join(
-            f'    <li><a href="{esc(pg)}">{esc(meta.get("title") or pg)}</a>'
-            f'<span class="ca-date">{esc(meta.get("date") or "")}</span></li>'
-            for pg, meta in items)
+        lis = "\n".join(archive_row(pg, meta) for pg, meta in items)
         sections.append(f'  <h2>{esc(sport)} <span class="ca-count">{len(items)}</span></h2>\n  <ul class="ca-list">\n{lis}\n  </ul>')
     body = "\n".join(sections)
     html = f"""<!DOCTYPE html>
@@ -131,7 +222,7 @@ def main():
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Complete Pick and Preview Archive | BetLegend</title>
-<meta name="description" content="Full crawlable archive of every BetLegend pick page, featured game, and sport preview - {total} pages across MLB, NBA, NHL, NCAAB, NCAAF, NFL, and Soccer.">
+<meta name="description" content="Search BetLegend picks, game previews and matchup records by team, sport or month. Includes the historical daily research boards.">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <style>
 body{{background:#0a0c10;color:#e6dccb;font-family:Inter,system-ui,sans-serif;line-height:1.6;margin:0;padding:0}}
@@ -147,15 +238,19 @@ h2{{font-family:Oswald,sans-serif;font-size:22px;text-transform:uppercase;letter
 .ca-date{{color:#6b7280;font-size:12px;margin-left:8px}}
 a.home{{color:#00e5ff;text-decoration:none;font-weight:700}}
 @media(max-width:680px){{.ca-list{{columns:1}}}}
+{ARCHIVE_CSS}
 </style>
+<meta property="og:image" content="https://www.betlegendpicks.com/images/og/complete-archive.jpg">
+<meta name="twitter:image" content="https://www.betlegendpicks.com/images/og/complete-archive.jpg">
 </head>
 <body>
 <div class="wrap">
 <p><a class="home" href="index.html">&larr; BetLegend home</a></p>
 <h1>Complete Pick &amp; Preview Archive</h1>
-<p class="intro">Every published pick page, featured game, and sport preview - {total} pages. Newest first within each sport.</p>
+{ARCHIVE_CONTROLS}
 {body}
 </div>
+{ARCHIVE_SCRIPT}
 </body>
 </html>
 """

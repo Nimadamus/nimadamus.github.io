@@ -5,7 +5,7 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Complete Pick and Preview Archive | BetLegend</title>
-<meta name="description" content="Full crawlable archive of every BetLegend pick page, featured game, and sport preview - 1496 pages across MLB, NBA, NHL, NCAAB, NCAAF, NFL, and Soccer.">
+<meta name="description" content="Search BetLegend picks, game previews and matchup records by team, sport or month. Includes the historical daily research boards.">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <style>
 body{background:#0a0c10;color:#e6dccb;font-family:Inter,system-ui,sans-serif;line-height:1.6;margin:0;padding:0}
@@ -21,6 +21,16 @@ h2{font-family:Oswald,sans-serif;font-size:22px;text-transform:uppercase;letter-
 .ca-date{color:#6b7280;font-size:12px;margin-left:8px}
 a.home{color:#00e5ff;text-decoration:none;font-weight:700}
 @media(max-width:680px){.ca-list{columns:1}}
+#denver-game-five summary{cursor:pointer;color:#ffcf74}
+#denver-game-five p{line-height:1.6}
+#archive-filters:not([hidden]){display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+#archive-filters label{flex:1 1 155px;color:#e6dccb;font-size:14px}
+#archive-filters label:first-child{flex-grow:2}
+#archive-filters :is(input,select,button){display:block;width:100%;box-sizing:border-box;margin-top:5px;min-height:46px;border:1px solid #786447;background:#171a20;color:#fff;padding:8px;border-radius:6px;font-size:16px}
+#archive-filters button{width:auto;padding:8px 20px;background:#e8b85c;color:#18130b;cursor:pointer}
+#found-games,.ca-count,.ca-list .ca-date{color:#cfbfaa}
+.ca-list a{overflow-wrap:anywhere}
+@media(max-width:680px){.ca-list a{display:block;padding:10px 0}h1{font-size:26px;overflow-wrap:anywhere}}
 </style>
 <meta property="og:image" content="https://www.betlegendpicks.com/images/og/complete-archive.jpg">
 <meta name="twitter:image" content="https://www.betlegendpicks.com/images/og/complete-archive.jpg">
@@ -29,7 +39,14 @@ a.home{color:#00e5ff;text-decoration:none;font-weight:700}
 <div class="wrap">
 <p><a class="home" href="index.html">&larr; BetLegend home</a></p>
 <h1>Complete Pick &amp; Preview Archive</h1>
-<p class="intro">Every published pick page, featured game, and sport preview - 1496 pages. Newest first within each sport.</p>
+<p class="intro">Search historical write-ups, game previews and matchup records. Dates on rolling research pages reflect updates. For old lines and injury reports, browse <a class="home" href="handicapping-hub-archive.html">daily boards</a>. For grades, check <a class="home" href="records.html">results by sport</a>.</p>
+<form id="archive-filters" hidden>
+ <label>Find a team or matchup<input type="search" id="find-game" placeholder="e.g. Rangers" maxlength="100"></label>
+ <label>Section<select id="find-sport"><option value="">All sections</option></select></label>
+ <label>Month<select id="find-month"><option value="">Any month</option></select></label>
+ <button type="reset">Clear</button>
+</form>
+<p role="status" id="found-games"></p>
   <h2>MLB <span class="ca-count">377</span></h2>
   <ul class="ca-list">
     <li><a href="sale-first-five-braves-nationals-team-total-four-play-mlb-card.html">Chris Sale Has a 2.18 ERA, And the Braves First 5 Price Is -274</a><span class="ca-date">2026-09-23</span></li>
@@ -410,7 +427,7 @@ a.home{color:#00e5ff;text-decoration:none;font-weight:700}
     <li><a href="spring-training-heat-wave-cubs-bregman-dodgers-tucker-mlb.html">MLB Analysis - March 18, 2026</a><span class="ca-date">2026-03-18</span></li>
     <li><a href="mlb-picks-analysis-against-the-spread.html">MLB Analysis - January 08, 2026</a><span class="ca-date">2026-01-08</span></li>
   </ul>
-  <h2>Soccer <span class="ca-count">221</span></h2>
+  <h2>Soccer <span class="ca-count">220</span></h2>
   <ul class="ca-list">
     <li><a href="champions-league-playoff-second-legs-level-bernabeu-carabao-cup-soccer.html">Soccer Analysis: Champions League Playoff Second Legs</a><span class="ca-date">2026-08-26</span></li>
     <li><a href="real-madrid-espanyol-manchester-united-hull-city-saturday-soccer.html">Soccer Saturday: Real Madrid, United At Hull</a><span class="ca-date">2026-08-22</span></li>
@@ -532,7 +549,7 @@ a.home{color:#00e5ff;text-decoration:none;font-weight:700}
     <li><a href="man-city-arsenal-merseyside-derby-bayern-soccer.html">Soccer Analysis - April 19, 2026</a><span class="ca-date">2026-04-19</span></li>
     <li><a href="chelsea-manchester-united-matchweek-33-premier-league-soccer.html">Soccer Analysis - April 18, 2026</a><span class="ca-date">2026-04-18</span></li>
     <li><a href="st-pauli-koln-relegation-battle-bundesliga-soccer.html">Soccer Analysis - April 17, 2026</a><span class="ca-date">2026-04-17</span></li>
-    <li><a href="bayern-real-madrid-classic-rivalry-arsenal-sporting-ucl-quarterfinals-soccer.html">Soccer Analysis - April 15, 2026</a><span class="ca-date">2026-04-15</span></li>
+    <li><a href="bayern-real-madrid-classic-rivalry-arsenal-sporting-ucl-quarterfinals-soccer.html">Arsenal vs Sporting CP and Bayern Munich vs Real Madrid · Champions League second legs</a><span class="ca-date">2026-04-15</span></li>
     <li><a href="champions-league-quarterfinal-anfield-miracle-atletico-barcelona-soccer.html">Soccer Analysis - April 14, 2026</a><span class="ca-date">2026-04-14</span></li>
     <li><a href="roses-rivalry-man-united-leeds-premier-league-soccer.html">Soccer Analysis - April 13, 2026</a><span class="ca-date">2026-04-13</span></li>
     <li><a href="chelsea-man-city-title-race-tottenham-relegation-battle-soccer.html">Soccer Analysis - April 12, 2026</a><span class="ca-date">2026-04-12</span></li>
@@ -551,7 +568,6 @@ a.home{color:#00e5ff;text-decoration:none;font-weight:700}
     <li><a href="world-cup-european-playoff-semifinals-soccer.html">Soccer Analysis - March 26, 2026</a><span class="ca-date">2026-03-26</span></li>
     <li><a href="soccer-previews-archive-march-2026.html">SOCCER Analysis - 2026-03-22</a><span class="ca-date">2026-03-22</span></li>
     <li><a href="bournemouth-man-united-premier-league-friday-villarreal-sociedad-soccer.html">Soccer Analysis - March 20, 2026</a><span class="ca-date">2026-03-20</span></li>
-    <li><a href="soccer.html">Soccer Slate, Odds and Analysis for November 29, 2026</a><span class="ca-date">2026-03-20</span></li>
     <li><a href="champions-league-r16-barcelona-newcastle-liverpool-galatasaray-bayern-soccer.html">Soccer Analysis - March 18, 2026</a><span class="ca-date">2026-03-18</span></li>
     <li><a href="champions-league-r16-city-madrid-arsenal-leverkusen-chelsea-psg-soccer.html">Soccer Analysis - March 17, 2026</a><span class="ca-date">2026-03-17</span></li>
     <li><a href="brentford-wolves-relegation-battle-premier-league-soccer.html">Soccer Analysis - March 16, 2026</a><span class="ca-date">2026-03-16</span></li>
@@ -632,7 +648,7 @@ a.home{color:#00e5ff;text-decoration:none;font-weight:700}
     <li><a href="soccer-predictions-picks-best-bets-v54.html">SOCCER Analysis - December 26, 2025</a><span class="ca-date">2025-12-26</span></li>
     <li><a href="soccer-predictions-picks-best-bets-v55.html">Soccer Analysis - December 19, 2025</a><span class="ca-date">2025-12-19</span></li>
     <li><a href="soccer-predictions-picks-best-bets-v56.html">SOCCER Analysis - November 28, 2025</a><span class="ca-date">2025-11-28</span></li>
-    <li><a href="arsenal-sporting-bayern-real-madrid-second-leg-soccer.html">Page Moved</a><span class="ca-date"></span></li>
+    <li><a href="soccer.html">Current soccer slate and odds</a><span class="ca-date"></span></li>
   </ul>
   <h2>Featured Games <span class="ca-count">98</span></h2>
   <ul class="ca-list">
@@ -737,40 +753,48 @@ a.home{color:#00e5ff;text-decoration:none;font-weight:700}
   </ul>
   <h2>NBA <span class="ca-count">275</span></h2>
   <ul class="ca-list">
-    <li><a href="nba-favorites-underdogs-ats.html">NBA Favorites vs Underdogs ATS: Cover % by Spread Size</a><span class="ca-date">2026-11-22</span></li>
-    <li><a href="nba-rivalry-betting-history.html">NBA Rivalry Betting History: Head to Head ATS for Every Division Rival</a><span class="ca-date">2026-11-22</span></li>
+    <li><a href="nba-favorites-underdogs-ats.html">NBA Favorites vs Underdogs ATS: Cover % by Spread Size</a><span class="ca-date">2026-12-13</span></li>
+    <li><a href="nba-rivalry-betting-history.html">NBA Rivalry Betting History: Head to Head ATS for Every Division Rival</a><span class="ca-date">2026-12-13</span></li>
+    <li><a href="hornets-vs-wizards-nba-betting-history.html">Hornets vs Wizards Betting History: ATS, Odds and Results</a><span class="ca-date">2026-12-12</span></li>
+    <li><a href="jazz-vs-nuggets-nba-betting-history.html">Jazz vs Nuggets Betting History: ATS, Odds and Results</a><span class="ca-date">2026-12-12</span></li>
+    <li><a href="grizzlies-vs-spurs-nba-betting-history.html">Grizzlies vs Spurs Betting History: ATS, Odds and Results</a><span class="ca-date">2026-12-08</span></li>
+    <li><a href="mavericks-vs-spurs-nba-betting-history.html">Mavericks vs Spurs Betting History: ATS, Odds and Results</a><span class="ca-date">2026-12-04</span></li>
+    <li><a href="bulls-vs-cavaliers-nba-betting-history.html">Bulls vs Cavaliers Betting History: ATS, Odds and Results</a><span class="ca-date">2026-12-03</span></li>
+    <li><a href="heat-vs-wizards-nba-betting-history.html">Heat vs Wizards Betting History: ATS, Odds and Results</a><span class="ca-date">2026-12-03</span></li>
+    <li><a href="jazz-vs-trail-blazers-nba-betting-history.html">Jazz vs Trail Blazers Betting History: ATS, Odds and Results</a><span class="ca-date">2026-12-03</span></li>
+    <li><a href="kings-vs-suns-nba-betting-history.html">Kings vs Suns Betting History: ATS, Odds and Results</a><span class="ca-date">2026-12-02</span></li>
+    <li><a href="cavaliers-vs-pacers-nba-betting-history.html">Cavaliers vs Pacers Betting History: ATS, Odds and Results</a><span class="ca-date">2026-12-01</span></li>
+    <li><a href="clippers-vs-suns-nba-betting-history.html">Clippers vs Suns Betting History: ATS, Odds and Results</a><span class="ca-date">2026-12-01</span></li>
+    <li><a href="hawks-vs-heat-nba-betting-history.html">Hawks vs Heat Betting History: ATS, Odds and Results</a><span class="ca-date">2026-12-01</span></li>
+    <li><a href="timberwolves-vs-trail-blazers-nba-betting-history.html">Timberwolves vs Trail Blazers Betting History: ATS, Odds and Results</a><span class="ca-date">2026-12-01</span></li>
+    <li><a href="clippers-vs-warriors-nba-betting-history.html">Clippers vs Warriors Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-29</span></li>
+    <li><a href="bulls-vs-pacers-nba-betting-history.html">Bulls vs Pacers Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-28</span></li>
+    <li><a href="magic-vs-wizards-nba-betting-history.html">Magic vs Wizards Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-28</span></li>
+    <li><a href="bucks-vs-pistons-nba-betting-history.html">Bucks vs Pistons Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-27</span></li>
+    <li><a href="nets-vs-raptors-nba-betting-history.html">Nets vs Raptors Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-27</span></li>
+    <li><a href="kings-vs-warriors-nba-betting-history.html">Kings vs Warriors Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-25</span></li>
+    <li><a href="thunder-vs-timberwolves-nba-betting-history.html">Thunder vs Timberwolves Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-25</span></li>
     <li><a href="pelicans-vs-spurs-nba-betting-history.html">Pelicans vs Spurs Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-21</span></li>
-    <li><a href="cavaliers-vs-pacers-nba-betting-history.html">Cavaliers vs Pacers Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-20</span></li>
     <li><a href="hawks-vs-hornets-nba-betting-history.html">Hawks vs Hornets Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-20</span></li>
     <li><a href="kings-vs-lakers-nba-betting-history.html">Kings vs Lakers Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-20</span></li>
-    <li><a href="kings-vs-suns-nba-betting-history.html">Kings vs Suns Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-18</span></li>
     <li><a href="knicks-vs-raptors-nba-betting-history.html">Knicks vs Raptors Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-17</span></li>
-    <li><a href="timberwolves-vs-trail-blazers-nba-betting-history.html">Timberwolves vs Trail Blazers Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-17</span></li>
     <li><a href="76ers-vs-nets-nba-betting-history.html">76ers vs Nets Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-16</span></li>
-    <li><a href="bulls-vs-cavaliers-nba-betting-history.html">Bulls vs Cavaliers Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-16</span></li>
     <li><a href="lakers-vs-suns-nba-betting-history.html">Lakers vs Suns Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-15</span></li>
     <li><a href="grizzlies-vs-pelicans-nba-betting-history.html">Grizzlies vs Pelicans Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-13</span></li>
     <li><a href="76ers-vs-raptors-nba-betting-history.html">76ers vs Raptors Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-12</span></li>
     <li><a href="celtics-vs-raptors-nba-betting-history.html">Celtics vs Raptors Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-11</span></li>
     <li><a href="thunder-vs-trail-blazers-nba-betting-history.html">Thunder vs Trail Blazers Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-11</span></li>
     <li><a href="76ers-vs-celtics-nba-betting-history.html">76ers vs Celtics Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-10</span></li>
-    <li><a href="clippers-vs-suns-nba-betting-history.html">Clippers vs Suns Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-10</span></li>
     <li><a href="jazz-vs-timberwolves-nba-betting-history.html">Jazz vs Timberwolves Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-08</span></li>
     <li><a href="hawks-vs-wizards-nba-betting-history.html">Hawks vs Wizards Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-06</span></li>
-    <li><a href="mavericks-vs-spurs-nba-betting-history.html">Mavericks vs Spurs Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-04</span></li>
     <li><a href="knicks-vs-nets-nba-betting-history.html">Knicks vs Nets Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-02</span></li>
-    <li><a href="magic-vs-wizards-nba-betting-history.html">Magic vs Wizards Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-02</span></li>
     <li><a href="nuggets-vs-trail-blazers-nba-betting-history.html">Nuggets vs Trail Blazers Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-02</span></li>
     <li><a href="suns-vs-warriors-nba-betting-history.html">Suns vs Warriors Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-02</span></li>
-    <li><a href="clippers-vs-warriors-nba-betting-history.html">Clippers vs Warriors Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-01</span></li>
     <li><a href="bucks-vs-cavaliers-nba-betting-history.html">Bucks vs Cavaliers Betting History: ATS, Odds and Results</a><span class="ca-date">2026-10-31</span></li>
-    <li><a href="jazz-vs-trail-blazers-nba-betting-history.html">Jazz vs Trail Blazers Betting History: ATS, Odds and Results</a><span class="ca-date">2026-10-31</span></li>
     <li><a href="76ers-vs-knicks-nba-betting-history.html">76ers vs Knicks Betting History: ATS, Odds and Results</a><span class="ca-date">2026-10-30</span></li>
-    <li><a href="hornets-vs-wizards-nba-betting-history.html">Hornets vs Wizards Betting History: ATS, Odds and Results</a><span class="ca-date">2026-10-30</span></li>
     <li><a href="lakers-vs-warriors-nba-betting-history.html">Lakers vs Warriors Betting History: ATS, Odds and Results</a><span class="ca-date">2026-10-30</span></li>
     <li><a href="mavericks-vs-rockets-nba-betting-history.html">Mavericks vs Rockets Betting History: ATS, Odds and Results</a><span class="ca-date">2026-10-30</span></li>
     <li><a href="clippers-vs-lakers-nba-betting-history.html">Clippers vs Lakers Betting History: ATS, Odds and Results</a><span class="ca-date">2026-10-28</span></li>
-    <li><a href="hawks-vs-heat-nba-betting-history.html">Hawks vs Heat Betting History: ATS, Odds and Results</a><span class="ca-date">2026-10-28</span></li>
     <li><a href="celtics-vs-nets-nba-betting-history.html">Celtics vs Nets Betting History: ATS, Odds and Results</a><span class="ca-date">2026-10-27</span></li>
     <li><a href="bucks-vs-pacers-nba-betting-history.html">Bucks vs Pacers Betting History: ATS, Odds and Results</a><span class="ca-date">2026-10-26</span></li>
     <li><a href="heat-vs-hornets-nba-betting-history.html">Heat vs Hornets Betting History: ATS, Odds and Results</a><span class="ca-date">2026-10-24</span></li>
@@ -831,7 +855,12 @@ a.home{color:#00e5ff;text-decoration:none;font-weight:700}
     <li><a href="eastern-elimination-night-three-game-5s-nba.html">NBA Analysis - April 29, 2026</a><span class="ca-date">2026-04-29</span></li>
     <li><a href="lakers-moneyline-rockets-crypto-com-arena-nba.html">Lakers Moneyline Free Pick vs Rockets at Crypto.com Arena NBA</a><span class="ca-date">2026-04-29</span></li>
     <li><a href="knicks-hawks-tied-celtics-spurs-closeouts-tuesday-nba.html">NBA Analysis - April 28, 2026</a><span class="ca-date">2026-04-28</span></li>
-    <li><a href="wolves-vs-nuggets-nba-analysis-stats-preview.html">Wolves vs Nuggets Analysis April 27, 2026</a><span class="ca-date">2026-04-27</span></li>
+    <li><details id="denver-game-five">
+<summary>Timberwolves (Wolves) at Nuggets · Game 5 preview excerpt</summary>
+<p>The April 27 preview listed Minnesota ahead 3–1 in the series. It quoted Denver at −11.5, Denver −550 and Minnesota +400 on the moneyline, and a total of 221.5.</p>
+<p>At those prices, the implied probabilities were 84.62% and 20.00%. Their sum exceeds 100% by 4.62 percentage points. This illustrates the margin built into a two-sided market. These are archived quotes, not closing prices or graded picks.</p>
+<a href="nuggets-vs-timberwolves-nba-betting-history.html">See regular-season matchup history</a>
+</details><span class="ca-date">2026-04-27</span></li>
     <li><a href="wolves-close-out-attempt-thunder-sweep-pistons-magic-monday-nba.html">NBA Analysis - April 27, 2026</a><span class="ca-date">2026-04-27</span></li>
     <li><a href="lakers-vs-rockets-nba-analysis-stats-preview.html">Lakers vs Rockets Analysis April 26, 2026</a><span class="ca-date">2026-04-26</span></li>
     <li><a href="cavs-celtics-spurs-lakers-game-four-sunday-nba.html">NBA Analysis - April 26, 2026</a><span class="ca-date">2026-04-26</span></li>
@@ -852,14 +881,10 @@ a.home{color:#00e5ff;text-decoration:none;font-weight:700}
     <li><a href="nba-play-in-tournament-2026-full-preview-matchups-analysis.html">2026 NBA Play-In Tournament Preview: Every Game Analyzed</a><span class="ca-date">2026-04-13</span></li>
     <li><a href="nuggets-vs-spurs-nba-analysis-stats-preview.html">Nuggets vs Spurs NBA Preview April 12 2026</a><span class="ca-date">2026-04-12</span></li>
     <li><a href="grizzlies-vs-rockets-nba-betting-history.html">Grizzlies vs Rockets Betting History: ATS, Odds and Results</a><span class="ca-date">2026-04-12</span></li>
-    <li><a href="nets-vs-raptors-nba-betting-history.html">Nets vs Raptors Betting History: ATS, Odds and Results</a><span class="ca-date">2026-04-12</span></li>
     <li><a href="pacers-vs-pistons-nba-betting-history.html">Pacers vs Pistons Betting History: ATS, Odds and Results</a><span class="ca-date">2026-04-12</span></li>
     <li><a href="wembanyama-awards-game-regular-season-finale-15-game-sunday-nba.html">NBA Analysis - April 12, 2026</a><span class="ca-date">2026-04-12</span></li>
-    <li><a href="heat-vs-wizards-nba-betting-history.html">Heat vs Wizards Betting History: ATS, Odds and Results</a><span class="ca-date">2026-04-10</span></li>
-    <li><a href="kings-vs-warriors-nba-betting-history.html">Kings vs Warriors Betting History: ATS, Odds and Results</a><span class="ca-date">2026-04-10</span></li>
     <li><a href="suns-lakers-west-showdown-spurs-dominance-15-game-friday-nba.html">NBA Analysis - April 10, 2026</a><span class="ca-date">2026-04-10</span></li>
     <li><a href="celtics-knicks-east-heavyweight-lakers-warriors-rivalry-nba.html">NBA Analysis - April 9, 2026</a><span class="ca-date">2026-04-09</span></li>
-    <li><a href="bucks-vs-pistons-nba-betting-history.html">Bucks vs Pistons Betting History: ATS, Odds and Results</a><span class="ca-date">2026-04-08</span></li>
     <li><a href="pistons-historic-season-thunder-dominant-regular-season-finale-nba.html">NBA Analysis - April 8, 2026</a><span class="ca-date">2026-04-08</span></li>
     <li><a href="thunder-historic-66-win-pace-luka-sidelined-rockets-suns-showdown-nba.html">NBA Analysis - April 7, 2026</a><span class="ca-date">2026-04-07</span></li>
     <li><a href="pistons-number-one-seed-spurs-fox-dominance-final-week-nba.html">NBA Analysis - April 6, 2026</a><span class="ca-date">2026-04-06</span></li>
@@ -871,26 +896,22 @@ a.home{color:#00e5ff;text-decoration:none;font-weight:700}
     <li><a href="lakers-vs-thunder-nba-analysis-stats-preview.html">Lakers vs Thunder Analysis Stats Preview April 2 2026</a><span class="ca-date">2026-04-02</span></li>
     <li><a href="luka-sga-west-showdown-pistons-host-wolves-nba.html">NBA Analysis - April 2, 2026</a><span class="ca-date">2026-04-02</span></li>
     <li><a href="spurs-vs-warriors-nba-analysis-stats-preview.html">Spurs vs Warriors Analysis Stats Preview April 1 2026</a><span class="ca-date">2026-04-01</span></li>
-    <li><a href="bulls-vs-pacers-nba-betting-history.html">Bulls vs Pacers Betting History: ATS, Odds and Results</a><span class="ca-date">2026-04-01</span></li>
-    <li><a href="jazz-vs-nuggets-nba-betting-history.html">Jazz vs Nuggets Betting History: ATS, Odds and Results</a><span class="ca-date">2026-04-01</span></li>
     <li><a href="wemby-spurs-historic-run-celtics-heat-espn-doubleheader-nba.html">NBA Analysis - April 1, 2026</a><span class="ca-date">2026-04-01</span></li>
     <li><a href="cavaliers-vs-lakers-nba-analysis-stats-preview.html">Cavaliers vs Lakers Analysis Stats Preview March 31 2026</a><span class="ca-date">2026-03-31</span></li>
     <li><a href="cavs-lakers-luka-mitchell-showdown-raptors-visit-pistons-nba.html">NBA Analysis - March 31, 2026</a><span class="ca-date">2026-03-31</span></li>
     <li><a href="pistons-vs-thunder-nba-analysis-stats-preview.html">Pistons vs Thunder Analysis Stats Preview March 30 2026</a><span class="ca-date">2026-03-30</span></li>
     <li><a href="pelicans-vs-rockets-nba-betting-history.html">Pelicans vs Rockets Betting History: ATS, Odds and Results</a><span class="ca-date">2026-03-29</span></li>
     <li><a href="knicks-pelicans-kings-thursday-three-game-nba.html">NBA Analysis - March 26, 2026</a><span class="ca-date">2026-03-26</span></li>
-    <li><a href="grizzlies-vs-spurs-nba-betting-history.html">Grizzlies vs Spurs Betting History: ATS, Odds and Results</a><span class="ca-date">2026-03-25</span></li>
     <li><a href="nba-previews-archive-march-2026.html">NBA Analysis - 2026-03-23</a><span class="ca-date">2026-03-23</span></li>
     <li><a href="hawks-plus-2-5-at-rockets-nba.html">Hawks +2.5 at Rockets</a><span class="ca-date">2026-03-20</span></li>
     <li><a href="knicks-nets-rivalry-pistons-surge-celtics-road-trip-nba.html">NBA Analysis - March 20, 2026</a><span class="ca-date">2026-03-20</span></li>
-    <li><a href="nba.html">NBA Slate, Odds and Analysis for November 29, 2026</a><span class="ca-date">2026-03-20</span></li>
+    <li><a href="nba.html">NBA Slate, Odds and Analysis for December 13, 2026</a><span class="ca-date">2026-03-20</span></li>
     <li><a href="hornets-vs-magic-nba-betting-history.html">Hornets vs Magic Betting History: ATS, Odds and Results</a><span class="ca-date">2026-03-19</span></li>
     <li><a href="lakers-rockets-luka-durant-duel-warriors-celtics-nba.html">NBA Analysis - March 18, 2026</a><span class="ca-date">2026-03-18</span></li>
     <li><a href="cavaliers-thunder-dominate-march-madness-eve-nba.html">NBA Analysis - March 17, 2026</a><span class="ca-date">2026-03-17</span></li>
     <li><a href="luka-durant-showdown-spurs-dominate-west-nba.html">NBA Analysis - March 16, 2026</a><span class="ca-date">2026-03-16</span></li>
     <li><a href="mavericks-vs-pelicans-nba-betting-history.html">Mavericks vs Pelicans Betting History: ATS, Odds and Results</a><span class="ca-date">2026-03-16</span></li>
     <li><a href="thunder-host-wolves-pistons-surge-continues-nba.html">NBA Analysis - March 15, 2026</a><span class="ca-date">2026-03-15</span></li>
-    <li><a href="thunder-vs-timberwolves-nba-betting-history.html">Thunder vs Timberwolves Betting History: ATS, Odds and Results</a><span class="ca-date">2026-03-15</span></li>
     <li><a href="nuggets-vs-lakers-nba-analysis-stats-preview.html">Denver Nuggets vs Los Angeles Lakers Analysis Stats Preview March 14 2026</a><span class="ca-date">2026-03-14</span></li>
     <li><a href="heat-vs-magic-nba-betting-history.html">Heat vs Magic Betting History: ATS, Odds and Results</a><span class="ca-date">2026-03-14</span></li>
     <li><a href="nuggets-lakers-jokic-luka-showdown-nba.html">NBA Game Previews Analysis Saturday March 14 2026</a><span class="ca-date">2026-03-14</span></li>
@@ -1015,17 +1036,46 @@ a.home{color:#00e5ff;text-decoration:none;font-weight:700}
   </ul>
   <h2>NHL <span class="ca-count">324</span></h2>
   <ul class="ca-list">
-    <li><a href="nhl-rivalry-betting-history.html">NHL Rivalry Betting History: Head to Head Puck Line for Every Division Rival</a><span class="ca-date">2026-11-29</span></li>
+    <li><a href="nhl-rivalry-betting-history.html">NHL Rivalry Betting History: Head to Head Puck Line for Every Division Rival</a><span class="ca-date">2026-12-13</span></li>
+    <li><a href="blackhawks-vs-mammoth-nhl-betting-history.html">Blackhawks vs Mammoth Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-12-12</span></li>
+    <li><a href="blues-vs-stars-nhl-betting-history.html">Blues vs Stars Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-12-12</span></li>
+    <li><a href="canucks-vs-kings-nhl-betting-history.html">Canucks vs Kings Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-12-12</span></li>
+    <li><a href="jets-vs-wild-nhl-betting-history.html">Jets vs Wild Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-12-12</span></li>
+    <li><a href="panthers-vs-red-wings-nhl-betting-history.html">Panthers vs Red Wings Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-12-12</span></li>
+    <li><a href="hurricanes-vs-islanders-nhl-betting-history.html">Hurricanes vs Islanders Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-12-11</span></li>
+    <li><a href="kings-vs-sharks-nhl-betting-history.html">Kings vs Sharks Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-12-11</span></li>
+    <li><a href="blackhawks-vs-jets-nhl-betting-history.html">Blackhawks vs Jets Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-12-10</span></li>
+    <li><a href="blues-vs-mammoth-nhl-betting-history.html">Blues vs Mammoth Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-12-10</span></li>
+    <li><a href="bruins-vs-lightning-nhl-betting-history.html">Bruins vs Lightning Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-12-10</span></li>
+    <li><a href="avalanche-vs-blues-nhl-betting-history.html">Avalanche vs Blues Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-12-08</span></li>
+    <li><a href="bruins-vs-panthers-nhl-betting-history.html">Bruins vs Panthers Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-12-08</span></li>
+    <li><a href="hurricanes-vs-rangers-nhl-betting-history.html">Hurricanes vs Rangers Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-12-08</span></li>
+    <li><a href="kraken-vs-sharks-nhl-betting-history.html">Kraken vs Sharks Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-12-08</span></li>
+    <li><a href="devils-vs-rangers-nhl-betting-history.html">Devils vs Rangers Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-12-07</span></li>
+    <li><a href="blues-vs-predators-nhl-betting-history.html">Blues vs Predators Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-12-06</span></li>
+    <li><a href="canadiens-vs-senators-nhl-betting-history.html">Canadiens vs Senators Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-12-06</span></li>
+    <li><a href="bruins-vs-red-wings-nhl-betting-history.html">Bruins vs Red Wings Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-12-05</span></li>
+    <li><a href="canadiens-vs-panthers-nhl-betting-history.html">Canadiens vs Panthers Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-12-05</span></li>
+    <li><a href="devils-vs-penguins-nhl-betting-history.html">Devils vs Penguins Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-12-05</span></li>
+    <li><a href="lightning-vs-senators-nhl-betting-history.html">Lightning vs Senators Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-12-05</span></li>
+    <li><a href="blackhawks-vs-blues-nhl-betting-history.html">Blackhawks vs Blues Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-12-04</span></li>
+    <li><a href="ducks-vs-kraken-nhl-betting-history.html">Ducks vs Kraken Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-12-04</span></li>
+    <li><a href="blackhawks-vs-predators-nhl-betting-history.html">Blackhawks vs Predators Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-12-03</span></li>
+    <li><a href="blue-jackets-vs-hurricanes-nhl-betting-history.html">Blue Jackets vs Hurricanes Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-12-03</span></li>
+    <li><a href="flyers-vs-islanders-nhl-betting-history.html">Flyers vs Islanders Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-12-03</span></li>
+    <li><a href="maple-leafs-vs-panthers-nhl-betting-history.html">Maple Leafs vs Panthers Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-12-03</span></li>
+    <li><a href="canadiens-vs-lightning-nhl-betting-history.html">Canadiens vs Lightning Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-12-02</span></li>
+    <li><a href="jets-vs-mammoth-nhl-betting-history.html">Jets vs Mammoth Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-12-02</span></li>
+    <li><a href="golden-knights-vs-kings-nhl-betting-history.html">Golden Knights vs Kings Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-12-01</span></li>
+    <li><a href="blue-jackets-vs-penguins-nhl-betting-history.html">Blue Jackets vs Penguins Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-30</span></li>
+    <li><a href="blackhawks-vs-wild-nhl-betting-history.html">Blackhawks vs Wild Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-29</span></li>
     <li><a href="ducks-vs-kings-nhl-betting-history.html">Ducks vs Kings Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-28</span></li>
-    <li><a href="flyers-vs-islanders-nhl-betting-history.html">Flyers vs Islanders Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-28</span></li>
     <li><a href="kraken-vs-oilers-nhl-betting-history.html">Kraken vs Oilers Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-28</span></li>
     <li><a href="lightning-vs-panthers-nhl-betting-history.html">Lightning vs Panthers Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-28</span></li>
     <li><a href="mammoth-vs-stars-nhl-betting-history.html">Mammoth vs Stars Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-28</span></li>
     <li><a href="avalanche-vs-wild-nhl-betting-history.html">Avalanche vs Wild Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-27</span></li>
-    <li><a href="blues-vs-stars-nhl-betting-history.html">Blues vs Stars Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-27</span></li>
     <li><a href="bruins-vs-maple-leafs-nhl-betting-history.html">Bruins vs Maple Leafs Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-27</span></li>
     <li><a href="golden-knights-vs-sharks-nhl-betting-history.html">Golden Knights vs Sharks Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-27</span></li>
-    <li><a href="lightning-vs-senators-nhl-betting-history.html">Lightning vs Senators Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-27</span></li>
     <li><a href="mammoth-vs-predators-nhl-betting-history.html">Mammoth vs Predators Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-27</span></li>
     <li><a href="blue-jackets-vs-devils-nhl-betting-history.html">Blue Jackets vs Devils Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-25</span></li>
     <li><a href="capitals-vs-flyers-nhl-betting-history.html">Capitals vs Flyers Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-25</span></li>
@@ -1034,44 +1084,31 @@ a.home{color:#00e5ff;text-decoration:none;font-weight:700}
     <li><a href="panthers-vs-senators-nhl-betting-history.html">Panthers vs Senators Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-25</span></li>
     <li><a href="predators-vs-stars-nhl-betting-history.html">Predators vs Stars Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-25</span></li>
     <li><a href="golden-knights-vs-oilers-nhl-betting-history.html">Golden Knights vs Oilers Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-24</span></li>
-    <li><a href="ducks-vs-kraken-nhl-betting-history.html">Ducks vs Kraken Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-23</span></li>
-    <li><a href="jets-vs-mammoth-nhl-betting-history.html">Jets vs Mammoth Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-23</span></li>
-    <li><a href="hurricanes-vs-rangers-nhl-betting-history.html">Hurricanes vs Rangers Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-22</span></li>
     <li><a href="lightning-vs-sabres-nhl-betting-history.html">Lightning vs Sabres Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-22</span></li>
-    <li><a href="kraken-vs-sharks-nhl-betting-history.html">Kraken vs Sharks Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-21</span></li>
     <li><a href="panthers-vs-sabres-nhl-betting-history.html">Panthers vs Sabres Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-21</span></li>
     <li><a href="canucks-vs-kraken-nhl-betting-history.html">Canucks vs Kraken Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-19</span></li>
     <li><a href="avalanche-vs-mammoth-nhl-betting-history.html">Avalanche vs Mammoth Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-18</span></li>
-    <li><a href="bruins-vs-red-wings-nhl-betting-history.html">Bruins vs Red Wings Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-18</span></li>
     <li><a href="blue-jackets-vs-islanders-nhl-betting-history.html">Blue Jackets vs Islanders Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-17</span></li>
     <li><a href="flames-vs-sharks-nhl-betting-history.html">Flames vs Sharks Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-17</span></li>
     <li><a href="predators-vs-wild-nhl-betting-history.html">Predators vs Wild Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-17</span></li>
     <li><a href="canucks-vs-golden-knights-nhl-betting-history.html">Canucks vs Golden Knights Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-15</span></li>
     <li><a href="ducks-vs-flames-nhl-betting-history.html">Ducks vs Flames Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-15</span></li>
-    <li><a href="blackhawks-vs-jets-nhl-betting-history.html">Blackhawks vs Jets Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-14</span></li>
     <li><a href="blue-jackets-vs-flyers-nhl-betting-history.html">Blue Jackets vs Flyers Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-14</span></li>
     <li><a href="capitals-vs-devils-nhl-betting-history.html">Capitals vs Devils Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-14</span></li>
     <li><a href="flames-vs-kings-nhl-betting-history.html">Flames vs Kings Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-14</span></li>
     <li><a href="lightning-vs-red-wings-nhl-betting-history.html">Lightning vs Red Wings Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-14</span></li>
-    <li><a href="blues-vs-mammoth-nhl-betting-history.html">Blues vs Mammoth Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-12</span></li>
     <li><a href="bruins-vs-canadiens-nhl-betting-history.html">Bruins vs Canadiens Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-12</span></li>
     <li><a href="jets-vs-stars-nhl-betting-history.html">Jets vs Stars Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-12</span></li>
-    <li><a href="panthers-vs-red-wings-nhl-betting-history.html">Panthers vs Red Wings Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-12</span></li>
-    <li><a href="bruins-vs-panthers-nhl-betting-history.html">Bruins vs Panthers Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-08</span></li>
-    <li><a href="blues-vs-predators-nhl-betting-history.html">Blues vs Predators Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-07</span></li>
     <li><a href="canadiens-vs-maple-leafs-nhl-betting-history.html">Canadiens vs Maple Leafs Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-07</span></li>
     <li><a href="canucks-vs-oilers-nhl-betting-history.html">Canucks vs Oilers Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-07</span></li>
     <li><a href="devils-vs-islanders-nhl-betting-history.html">Devils vs Islanders Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-07</span></li>
     <li><a href="avalanche-vs-predators-nhl-betting-history.html">Avalanche vs Predators Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-05</span></li>
     <li><a href="ducks-vs-oilers-nhl-betting-history.html">Ducks vs Oilers Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-05</span></li>
     <li><a href="flyers-vs-rangers-nhl-betting-history.html">Flyers vs Rangers Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-05</span></li>
-    <li><a href="hurricanes-vs-islanders-nhl-betting-history.html">Hurricanes vs Islanders Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-05</span></li>
     <li><a href="flames-vs-kraken-nhl-betting-history.html">Flames vs Kraken Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-04</span></li>
-    <li><a href="kings-vs-sharks-nhl-betting-history.html">Kings vs Sharks Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-04</span></li>
     <li><a href="sabres-vs-senators-nhl-betting-history.html">Sabres vs Senators Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-04</span></li>
     <li><a href="canucks-vs-ducks-nhl-betting-history.html">Canucks vs Ducks Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-03</span></li>
     <li><a href="avalanche-vs-blackhawks-nhl-betting-history.html">Avalanche vs Blackhawks Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-11-02</span></li>
-    <li><a href="blue-jackets-vs-hurricanes-nhl-betting-history.html">Blue Jackets vs Hurricanes Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-10-29</span></li>
     <li><a href="canucks-vs-sharks-nhl-betting-history.html">Canucks vs Sharks Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-10-29</span></li>
     <li><a href="flames-vs-oilers-nhl-betting-history.html">Flames vs Oilers Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-10-28</span></li>
     <li><a href="blues-vs-jets-nhl-betting-history.html">Blues vs Jets Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-10-20</span></li>
@@ -1079,31 +1116,24 @@ a.home{color:#00e5ff;text-decoration:none;font-weight:700}
     <li><a href="blue-jackets-vs-rangers-nhl-betting-history.html">Blue Jackets vs Rangers Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-10-17</span></li>
     <li><a href="canadiens-vs-sabres-nhl-betting-history.html">Canadiens vs Sabres Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-10-17</span></li>
     <li><a href="blues-vs-wild-nhl-betting-history.html">Blues vs Wild Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-10-15</span></li>
-    <li><a href="devils-vs-rangers-nhl-betting-history.html">Devils vs Rangers Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-10-15</span></li>
     <li><a href="flames-vs-golden-knights-nhl-betting-history.html">Flames vs Golden Knights Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-10-15</span></li>
     <li><a href="maple-leafs-vs-sabres-nhl-betting-history.html">Maple Leafs vs Sabres Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-10-15</span></li>
     <li><a href="avalanche-vs-stars-nhl-betting-history.html">Avalanche vs Stars Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-10-14</span></li>
     <li><a href="capitals-vs-hurricanes-nhl-betting-history.html">Capitals vs Hurricanes Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-10-13</span></li>
-    <li><a href="jets-vs-wild-nhl-betting-history.html">Jets vs Wild Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-10-13</span></li>
     <li><a href="kings-vs-oilers-nhl-betting-history.html">Kings vs Oilers Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-10-13</span></li>
     <li><a href="flyers-vs-hurricanes-nhl-betting-history.html">Flyers vs Hurricanes Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-10-11</span></li>
     <li><a href="canadiens-vs-red-wings-nhl-betting-history.html">Canadiens vs Red Wings Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-10-10</span></li>
-    <li><a href="golden-knights-vs-kings-nhl-betting-history.html">Golden Knights vs Kings Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-10-10</span></li>
     <li><a href="oilers-vs-sharks-nhl-betting-history.html">Oilers vs Sharks Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-10-10</span></li>
-    <li><a href="blue-jackets-vs-penguins-nhl-betting-history.html">Blue Jackets vs Penguins Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-10-09</span></li>
     <li><a href="capitals-vs-rangers-nhl-betting-history.html">Capitals vs Rangers Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-10-09</span></li>
     <li><a href="avalanche-vs-jets-nhl-betting-history.html">Avalanche vs Jets Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-10-07</span></li>
     <li><a href="capitals-vs-penguins-nhl-betting-history.html">Capitals vs Penguins Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-10-07</span></li>
-    <li><a href="blackhawks-vs-blues-nhl-betting-history.html">Blackhawks vs Blues Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-10-06</span></li>
     <li><a href="golden-knights-vs-kraken-nhl-betting-history.html">Golden Knights vs Kraken Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-10-06</span></li>
     <li><a href="islanders-vs-rangers-nhl-betting-history.html">Islanders vs Rangers Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-10-06</span></li>
     <li><a href="red-wings-vs-senators-nhl-betting-history.html">Red Wings vs Senators Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-10-06</span></li>
     <li><a href="bruins-vs-senators-nhl-betting-history.html">Bruins vs Senators Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-10-05</span></li>
-    <li><a href="avalanche-vs-blues-nhl-betting-history.html">Avalanche vs Blues Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-10-03</span></li>
     <li><a href="canucks-vs-flames-nhl-betting-history.html">Canucks vs Flames Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-10-03</span></li>
     <li><a href="maple-leafs-vs-senators-nhl-betting-history.html">Maple Leafs vs Senators Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-10-03</span></li>
     <li><a href="ducks-vs-golden-knights-nhl-betting-history.html">Ducks vs Golden Knights Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-10-02</span></li>
-    <li><a href="blackhawks-vs-mammoth-nhl-betting-history.html">Blackhawks vs Mammoth Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-10-01</span></li>
     <li><a href="devils-vs-flyers-nhl-betting-history.html">Devils vs Flyers Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-10-01</span></li>
     <li><a href="flyers-vs-penguins-nhl-betting-history.html">Flyers vs Penguins Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-09-30</span></li>
     <li><a href="hurricanes-moneyline-stanley-cup-final-game-6-clinch-nhl-pick.html">Hurricanes ML (-115): One Road Win From The Cup In Stanley Cup Final Game 6, Carolina Up 3-2</a><span class="ca-date">2026-06-14</span></li>
@@ -1183,22 +1213,16 @@ a.home{color:#00e5ff;text-decoration:none;font-weight:700}
     <li><a href="capitals-blue-jackets-under-6-5-thompson-greaves-nationwide-arena-nhl.html">Caps/Blue Jackets UNDER 6.5 (-115) 2u</a><span class="ca-date">2026-04-14</span></li>
     <li><a href="avalanche-presidents-trophy-bruins-playoff-clinch-9-game-tuesday-nhl.html">NHL Analysis - April 14, 2026</a><span class="ca-date">2026-04-14</span></li>
     <li><a href="blue-jackets-vs-capitals-nhl-betting-history.html">Blue Jackets vs Capitals Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-04-14</span></li>
-    <li><a href="canucks-vs-kings-nhl-betting-history.html">Canucks vs Kings Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-04-14</span></li>
     <li><a href="wild-blues-under-5-5-gustavsson-hofer-enterprise-center-nhl.html">Wild/Blues UNDER 5.5 (-105) 3u</a><span class="ca-date">2026-04-13</span></li>
     <li><a href="avalanche-oilers-showdown-kings-playoff-push-10-game-monday-nhl.html">NHL Analysis - April 13, 2026</a><span class="ca-date">2026-04-13</span></li>
     <li><a href="kings-vs-kraken-nhl-betting-history.html">Kings vs Kraken Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-04-13</span></li>
     <li><a href="mammoth-flames-under-6-saddledome-calgary-nhl.html">Mammoth/Flames UNDER 6 (-110)</a><span class="ca-date">2026-04-12</span></li>
     <li><a href="penguins-capitals-home-and-home-bruins-streak-playoff-push-nhl.html">NHL Analysis - April 12, 2026</a><span class="ca-date">2026-04-12</span></li>
-    <li><a href="bruins-vs-lightning-nhl-betting-history.html">Bruins vs Lightning Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-04-11</span></li>
     <li><a href="final-saturday-playoff-race-fifteen-game-nhl.html">NHL Analysis - April 11, 2026</a><span class="ca-date">2026-04-11</span></li>
-    <li><a href="maple-leafs-vs-panthers-nhl-betting-history.html">Maple Leafs vs Panthers Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-04-11</span></li>
     <li><a href="atlantic-playoff-race-lightning-canadiens-wild-stars-14-game-nhl.html">NHL Analysis - April 9, 2026</a><span class="ca-date">2026-04-09</span></li>
-    <li><a href="canadiens-vs-lightning-nhl-betting-history.html">Canadiens vs Lightning Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-04-09</span></li>
-    <li><a href="devils-vs-penguins-nhl-betting-history.html">Devils vs Penguins Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-04-09</span></li>
     <li><a href="stars-vs-wild-nhl-betting-history.html">Stars vs Wild Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-04-09</span></li>
     <li><a href="sabres-surge-capitals-oilers-playoff-push-nhl.html">NHL Analysis - April 8, 2026</a><span class="ca-date">2026-04-08</span></li>
     <li><a href="blues-puck-line-moneyline-avalanche-enterprise-center-nhl.html">Blues +1.5 (-190) &amp; ML (+130) vs Avalanche</a><span class="ca-date">2026-04-07</span></li>
-    <li><a href="canadiens-vs-panthers-nhl-betting-history.html">Canadiens vs Panthers Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-04-07</span></li>
     <li><a href="playoff-push-bruins-hurricanes-avalanche-oilers-wild-card-nhl.html">NHL Analysis - April 7, 2026</a><span class="ca-date">2026-04-07</span></li>
     <li><a href="lightning-sabres-atlantic-clash-predators-kings-wild-card-nhl.html">NHL Analysis - April 6, 2026</a><span class="ca-date">2026-04-06</span></li>
     <li><a href="caps-rangers-espn-showdown-wild-card-chaos-nhl.html">NHL Analysis - April 5, 2026</a><span class="ca-date">2026-04-05</span></li>
@@ -1218,14 +1242,12 @@ a.home{color:#00e5ff;text-decoration:none;font-weight:700}
     <li><a href="blackhawks-puck-line-moneyline-at-islanders-nhl.html">Blackhawks +1.5 (-170) / ML (+145)</a><span class="ca-date">2026-03-24</span></li>
     <li><a href="nhl-previews-archive-march-2026.html">NHL Analysis - 2026-03-23</a><span class="ca-date">2026-03-23</span></li>
     <li><a href="penguins-team-total-over-2-5-hurricanes-nhl.html">Penguins Team Total Over 2.5 Goals</a><span class="ca-date">2026-03-22</span></li>
-    <li><a href="blackhawks-vs-predators-nhl-betting-history.html">Blackhawks vs Predators Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-03-22</span></li>
     <li><a href="hurricanes-vs-penguins-nhl-betting-history.html">Hurricanes vs Penguins Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-03-22</span></li>
     <li><a href="kraken-blue-jackets-under-6-5-nhl.html">Kraken vs Blue Jackets Under 6.5 (-120)</a><span class="ca-date">2026-03-21</span></li>
     <li><a href="devils-moneyline-plus-110-at-capitals-nhl.html">Devils +110 at Capitals</a><span class="ca-date">2026-03-20</span></li>
     <li><a href="hurricanes-leafs-avalanche-roll-panthers-west-nhl.html">NHL Analysis - March 20, 2026</a><span class="ca-date">2026-03-20</span></li>
-    <li><a href="nhl.html">NHL Slate, Odds and Analysis for November 29, 2026</a><span class="ca-date">2026-03-20</span></li>
+    <li><a href="nhl.html">NHL Slate, Odds and Analysis for December 13, 2026</a><span class="ca-date">2026-03-20</span></li>
     <li><a href="bruins-team-total-under-3-5-jets-nhl.html">Bruins TT Under 3.5 (-150)</a><span class="ca-date">2026-03-19</span></li>
-    <li><a href="blackhawks-vs-wild-nhl-betting-history.html">Blackhawks vs Wild Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-03-19</span></li>
     <li><a href="senators-team-total-under-3-5-at-capitals-nhl.html">Senators TT Under 3.5 (-155)</a><span class="ca-date">2026-03-18</span></li>
     <li><a href="stars-vs-avalanche-nhl-analysis-stats-preview.html">Dallas Stars vs Colorado Avalanche NHL Analysis Stats Preview March 18 2026</a><span class="ca-date">2026-03-18</span></li>
     <li><a href="hudson-river-rivalry-stars-avalanche-elite-showdown-nhl.html">NHL Analysis - March 18, 2026</a><span class="ca-date">2026-03-18</span></li>
@@ -1241,7 +1263,6 @@ a.home{color:#00e5ff;text-decoration:none;font-weight:700}
     <li><a href="mcdavid-oilers-visit-blues-kings-islanders-nhl.html">NHL Game Previews Analysis Friday March 13 2026</a><span class="ca-date">2026-03-13</span></li>
     <li><a href="oilers-stars-western-showdown-sabres-lead-atlantic-nhl.html">NHL Analysis - March 12, 2026</a><span class="ca-date">2026-03-12</span></li>
     <li><a href="battle-of-ontario-capitals-flyers-metro-showdown-nhl.html">NHL Analysis - March 11, 2026</a><span class="ca-date">2026-03-11</span></li>
-    <li><a href="canadiens-vs-senators-nhl-betting-history.html">Canadiens vs Senators Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-03-11</span></li>
     <li><a href="mcdavid-mackinnon-showdown-leafs-canadiens-rivalry-nhl.html">NHL March 10 2026: McDavid vs MacKinnon, TOR-MTL</a><span class="ca-date">2026-03-10</span></li>
     <li><a href="blue-jackets-surge-rangers-flyers-rivalry-nhl.html">NHL Game Previews Analysis Monday March 9 2026</a><span class="ca-date">2026-03-09</span></li>
     <li><a href="lightning-sabres-tied-at-82-avalanche-dominant-run-nhl.html">NHL Game Previews Analysis Sunday March 8 2026</a><span class="ca-date">2026-03-08</span></li>
@@ -1263,7 +1284,7 @@ a.home{color:#00e5ff;text-decoration:none;font-weight:700}
     <li><a href="maple-leafs-lightning-atlantic-division-nhl.html">NHL Game Previews Analysis Wednesday February 25 2026</a><span class="ca-date">2026-02-25</span></li>
     <li><a href="nhl-predictions-best-bets-tonight.html">NHL Analysis - February 5, 2026</a><span class="ca-date">2026-02-05</span></li>
     <li><a href="nhl-predictions-best-bets-tonight-v2.html">NHL Analysis - February 4, 2026</a><span class="ca-date">2026-02-04</span></li>
-    <li><a href="nhl-predictions-best-bets-tonight-v3.html">NHL Analysis - February 3, 2026</a><span class="ca-date">2026-02-03</span></li>
+    <li><a href="nhl-predictions-best-bets-tonight-v3.html">NHL · Blue Jackets at Devils, Maple Leafs at Oilers and five more matchups</a><span class="ca-date">2026-02-03</span></li>
     <li><a href="capitals-vs-islanders-nhl-betting-history.html">Capitals vs Islanders Betting History: Puck Line, Odds and Results</a><span class="ca-date">2026-02-02</span></li>
     <li><a href="nhl-predictions-best-bets-tonight-v4.html">NHL Analysis - February 2, 2026</a><span class="ca-date">2026-02-02</span></li>
     <li><a href="nhl-predictions-best-bets-tonight-v5.html">NHL Analysis - February 1, 2026</a><span class="ca-date">2026-02-01</span></li>
@@ -1343,7 +1364,7 @@ a.home{color:#00e5ff;text-decoration:none;font-weight:700}
   <h2>NCAAB <span class="ca-count">24</span></h2>
   <ul class="ca-list">
     <li><a href="ncaab-march28-content.html">College Basketball Analysis - Saturday, March 28, 2026</a><span class="ca-date">2026-03-28</span></li>
-    <li><a href="ncaab.html">College Basketball Slate, Odds and Analysis for November 29, 2026</a><span class="ca-date">2026-03-20</span></li>
+    <li><a href="ncaab.html">College Basketball Slate, Odds and Analysis for December 13, 2026</a><span class="ca-date">2026-03-20</span></li>
     <li><a href="march-madness-first-four-tipoff-umbc-howard-texas-nc-state-ncaab.html">NCAAB Analysis - March 17, 2026</a><span class="ca-date">2026-03-17</span></li>
     <li><a href="conference-championship-saturday-duke-arizona-michigan-florida-ncaab.html">NCAAB Conference Championship Saturday Analysis March 14 2026</a><span class="ca-date">2026-03-14</span></li>
     <li><a href="conference-tournament-friday-acc-big-ten-sec-quarterfinals-ncaab.html">NCAAB Conference Tournament Quarterfinals Analysis Friday March 13 2026</a><span class="ca-date">2026-03-13</span></li>
@@ -1369,24 +1390,69 @@ a.home{color:#00e5ff;text-decoration:none;font-weight:700}
   </ul>
   <h2>NCAAF <span class="ca-count">5</span></h2>
   <ul class="ca-list">
-    <li><a href="ncaaf.html">College Football Week 13 Slate, Odds and Analysis: November 24 to 28, 2026</a><span class="ca-date">2026-11-24</span></li>
+    <li><a href="ncaaf.html">College Football Postseason Slate, Odds and Analysis: December 15 to January 25, 2027</a><span class="ca-date">2027-01-25</span></li>
     <li><a href="archives/ncaaf/2026-01-02.html">NCAAF Archive - 2026-01-02</a><span class="ca-date">2026-01-02</span></li>
     <li><a href="archives/ncaaf/2025-12-01.html">NCAAF Archive - 2025-12-01</a><span class="ca-date">2025-12-01</span></li>
     <li><a href="archives/ncaaf/2025-11-30.html">NCAAF Archive - 2025-11-30</a><span class="ca-date">2025-11-30</span></li>
     <li><a href="archives/ncaaf/2025-11-29.html">NCAAF Archive - 2025-11-29</a><span class="ca-date">2025-11-29</span></li>
   </ul>
-  <h2>NFL <span class="ca-count">49</span></h2>
+  <h2>NFL <span class="ca-count">98</span></h2>
   <ul class="ca-list">
+    <li><a href="nfl-rivalry-betting-history.html">NFL Rivalry Betting History: Head to Head ATS for Every Division Rival</a><span class="ca-date">2026-11-29</span></li>
+    <li><a href="bears-vs-lions-nfl-betting-history.html">Bears vs Lions Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-26</span></li>
+    <li><a href="cowboys-vs-eagles-nfl-betting-history.html">Cowboys vs Eagles Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-26</span></li>
+    <li><a href="bills-vs-dolphins-nfl-betting-history.html">Bills vs Dolphins Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-22</span></li>
+    <li><a href="broncos-vs-raiders-nfl-betting-history.html">Broncos vs Raiders Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-22</span></li>
+    <li><a href="colts-vs-texans-nfl-betting-history.html">Colts vs Texans Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-19</span></li>
+    <li><a href="bengals-vs-steelers-nfl-betting-history.html">Bengals vs Steelers Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-15</span></li>
+    <li><a href="bills-vs-jets-nfl-betting-history.html">Bills vs Jets Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-15</span></li>
+    <li><a href="cardinals-vs-rams-nfl-betting-history.html">Cardinals vs Rams Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-15</span></li>
+    <li><a href="jaguars-vs-titans-nfl-betting-history.html">Jaguars vs Titans Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-15</span></li>
+    <li><a href="packers-vs-vikings-nfl-betting-history.html">Packers vs Vikings Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-15</span></li>
+    <li><a href="panthers-vs-saints-nfl-betting-history.html">Panthers vs Saints Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-15</span></li>
+    <li><a href="commanders-vs-giants-nfl-betting-history.html">Commanders vs Giants Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-12</span></li>
+    <li><a href="cardinals-vs-seahawks-nfl-betting-history.html">Cardinals vs Seahawks Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-08</span></li>
+    <li><a href="eagles-vs-giants-nfl-betting-history.html">Eagles vs Giants Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-08</span></li>
+    <li><a href="broncos-vs-chiefs-nfl-betting-history.html">Broncos vs Chiefs Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-01</span></li>
+    <li><a href="browns-vs-steelers-nfl-betting-history.html">Browns vs Steelers Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-01</span></li>
+    <li><a href="buccaneers-vs-falcons-nfl-betting-history.html">Buccaneers vs Falcons Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-01</span></li>
+    <li><a href="colts-vs-jaguars-nfl-betting-history.html">Colts vs Jaguars Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-01</span></li>
+    <li><a href="commanders-vs-eagles-nfl-betting-history.html">Commanders vs Eagles Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-01</span></li>
+    <li><a href="dolphins-vs-patriots-nfl-betting-history.html">Dolphins vs Patriots Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-01</span></li>
+    <li><a href="lions-vs-vikings-nfl-betting-history.html">Lions vs Vikings Betting History: ATS, Odds and Results</a><span class="ca-date">2026-11-01</span></li>
+    <li><a href="bengals-vs-ravens-nfl-betting-history.html">Bengals vs Ravens Betting History: ATS, Odds and Results</a><span class="ca-date">2026-10-25</span></li>
+    <li><a href="buccaneers-vs-panthers-nfl-betting-history.html">Buccaneers vs Panthers Betting History: ATS, Odds and Results</a><span class="ca-date">2026-10-25</span></li>
+    <li><a href="dolphins-vs-jets-nfl-betting-history.html">Dolphins vs Jets Betting History: ATS, Odds and Results</a><span class="ca-date">2026-10-25</span></li>
+    <li><a href="lions-vs-packers-nfl-betting-history.html">Lions vs Packers Betting History: ATS, Odds and Results</a><span class="ca-date">2026-10-25</span></li>
+    <li><a href="browns-vs-ravens-nfl-betting-history.html">Browns vs Ravens Betting History: ATS, Odds and Results</a><span class="ca-date">2026-10-18</span></li>
+    <li><a href="chargers-vs-chiefs-nfl-betting-history.html">Chargers vs Chiefs Betting History: ATS, Odds and Results</a><span class="ca-date">2026-10-18</span></li>
+    <li><a href="colts-vs-titans-nfl-betting-history.html">Colts vs Titans Betting History: ATS, Odds and Results</a><span class="ca-date">2026-10-18</span></li>
+    <li><a href="jaguars-vs-texans-nfl-betting-history.html">Jaguars vs Texans Betting History: ATS, Odds and Results</a><span class="ca-date">2026-10-18</span></li>
+    <li><a href="jets-vs-patriots-nfl-betting-history.html">Jets vs Patriots Betting History: ATS, Odds and Results</a><span class="ca-date">2026-10-18</span></li>
+    <li><a href="49ers-vs-seahawks-nfl-betting-history.html">49ers vs Seahawks Betting History: ATS, Odds and Results</a><span class="ca-date">2026-10-11</span></li>
+    <li><a href="bears-vs-packers-nfl-betting-history.html">Bears vs Packers Betting History: ATS, Odds and Results</a><span class="ca-date">2026-10-11</span></li>
+    <li><a href="broncos-vs-chargers-nfl-betting-history.html">Broncos vs Chargers Betting History: ATS, Odds and Results</a><span class="ca-date">2026-10-11</span></li>
+    <li><a href="texans-vs-titans-nfl-betting-history.html">Texans vs Titans Betting History: ATS, Odds and Results</a><span class="ca-date">2026-10-11</span></li>
+    <li><a href="falcons-vs-saints-nfl-betting-history.html">Falcons vs Saints Betting History: ATS, Odds and Results</a><span class="ca-date">2026-10-05</span></li>
+    <li><a href="bills-vs-patriots-nfl-betting-history.html">Bills vs Patriots Betting History: ATS, Odds and Results</a><span class="ca-date">2026-10-04</span></li>
+    <li><a href="chiefs-vs-raiders-nfl-betting-history.html">Chiefs vs Raiders Betting History: ATS, Odds and Results</a><span class="ca-date">2026-10-04</span></li>
+    <li><a href="49ers-vs-cardinals-nfl-betting-history.html">49ers vs Cardinals Betting History: ATS, Odds and Results</a><span class="ca-date">2026-09-27</span></li>
     <li><a href="falcons-plus-seven-point-five-packers-alternate-spread-nfl-pick.html">Falcons +7.5 at -186 vs Packers: NFL Pick for September 24, 2026</a><span class="ca-date">2026-09-24</span></li>
     <li><a href="jets-plus-four-vikings-jaguars-colts-four-underdog-nfl-card.html">Green Bay Lost 39-22 Last Week, And The Jets Are Still Plus 4 At Home</a><span class="ca-date">2026-09-20</span></li>
+    <li><a href="bears-vs-vikings-nfl-betting-history.html">Bears vs Vikings Betting History: ATS, Odds and Results</a><span class="ca-date">2026-09-20</span></li>
+    <li><a href="chargers-vs-raiders-nfl-betting-history.html">Chargers vs Raiders Betting History: ATS, Odds and Results</a><span class="ca-date">2026-09-20</span></li>
+    <li><a href="commanders-vs-cowboys-nfl-betting-history.html">Commanders vs Cowboys Betting History: ATS, Odds and Results</a><span class="ca-date">2026-09-20</span></li>
+    <li><a href="falcons-vs-panthers-nfl-betting-history.html">Falcons vs Panthers Betting History: ATS, Odds and Results</a><span class="ca-date">2026-09-20</span></li>
     <li><a href="steelers-moneyline-falcons-cooper-rush-cowboys-giants-team-total-over-five-play-nfl-card.html">Atlanta Is Down To Its Third Quarterback, And Pittsburgh At -300 Is The Biggest Ticket On A Five Play NFL Card</a><span class="ca-date">2026-09-13</span></li>
+    <li><a href="cowboys-vs-giants-nfl-betting-history.html">Cowboys vs Giants Betting History: ATS, Odds and Results</a><span class="ca-date">2026-09-13</span></li>
+    <li><a href="49ers-vs-rams-nfl-betting-history.html">49ers vs Rams Betting History: ATS, Odds and Results</a><span class="ca-date">2026-09-10</span></li>
     <li><a href="patriots-plus-three-and-a-half-seahawks-super-bowl-rematch-nfl-week-one-pick.html">Patriots +3.5 At -115: Both Teams Went 14-3, And Only One Of Them Went 8-0 On The Road</a><span class="ca-date">2026-09-09</span></li>
     <li><a href="preseason-saturday-chiefs-buccaneers-eagles-patriots-nfl.html">NFL Preseason Saturday: Chiefs At Buccaneers</a><span class="ca-date">2026-08-22</span></li>
     <li><a href="preseason-thursday-raiders-texans-49ers-chargers-nfl.html">NFL Preseason: Raiders At Texans, 49ers At Chargers</a><span class="ca-date">2026-08-20</span></li>
     <li><a href="preseason-saturday-rams-chiefs-cowboys-seahawks-seven-game-nfl.html">NFL Preseason Saturday: Seven Games</a><span class="ca-date">2026-08-15</span></li>
     <li><a href="preseason-opening-night-lions-bengals-titans-niners-nfl.html">NFL Preseason Opens: Six Thursday Games</a><span class="ca-date">2026-08-13</span></li>
     <li><a href="nfl-picks-predictions-against-the-spread.html">NFL Super Bowl LX Analysis - February 8, 2026</a><span class="ca-date">2026-02-08</span></li>
-    <li><a href="nfl.html">NFL Week 12 Slate, Odds and Analysis: November 25 to 30, 2026</a><span class="ca-date">2026-02-08</span></li>
+    <li><a href="nfl.html">NFL Week 14 Slate, Odds and Analysis: December 10 to 14, 2026</a><span class="ca-date">2026-02-08</span></li>
     <li><a href="nfl-picks-predictions-against-the-spread-v2.html">NFL Super Bowl LX Preview - January 27, 2026</a><span class="ca-date">2026-01-27</span></li>
     <li><a href="nfl-picks-predictions-against-the-spread-v3.html">NFL Conference Championships - January 25, 2026</a><span class="ca-date">2026-01-25</span></li>
     <li><a href="nfl-picks-predictions-against-the-spread-v4.html">NFL Analysis - January 18, 2026</a><span class="ca-date">2026-01-18</span></li>
@@ -1394,7 +1460,9 @@ a.home{color:#00e5ff;text-decoration:none;font-weight:700}
     <li><a href="nfl-picks-predictions-against-the-spread-v5.html">NFL Analysis - January 17, 2026</a><span class="ca-date">2026-01-17</span></li>
     <li><a href="nfl-picks-predictions-against-the-spread-v6.html">NFL Analysis - January 11, 2026</a><span class="ca-date">2026-01-11</span></li>
     <li><a href="nfl-picks-predictions-against-the-spread-v7.html">NFL Wild Card Weekend - January 10, 2026</a><span class="ca-date">2026-01-10</span></li>
+    <li><a href="bengals-vs-browns-nfl-betting-history.html">Bengals vs Browns Betting History: ATS, Odds and Results</a><span class="ca-date">2026-01-04</span></li>
     <li><a href="nfl-picks-predictions-against-the-spread-v8.html">NFL Analysis - January 04, 2026</a><span class="ca-date">2026-01-04</span></li>
+    <li><a href="ravens-vs-steelers-nfl-betting-history.html">Ravens vs Steelers Betting History: ATS, Odds and Results</a><span class="ca-date">2026-01-04</span></li>
     <li><a href="nfl-picks-predictions-against-the-spread-v9.html">NFL Analysis - January 03, 2026</a><span class="ca-date">2026-01-03</span></li>
     <li><a href="nfl-picks-predictions-against-the-spread-v10.html">NFL Analysis - December 29, 2025</a><span class="ca-date">2025-12-29</span></li>
     <li><a href="nfl-picks-predictions-against-the-spread-v11.html">NFL Analysis - December 28, 2025</a><span class="ca-date">2025-12-28</span></li>
@@ -1413,6 +1481,8 @@ a.home{color:#00e5ff;text-decoration:none;font-weight:700}
     <li><a href="nfl-picks-predictions-against-the-spread-v15.html">NFL Analysis - December 20, 2025</a><span class="ca-date">2025-12-20</span></li>
     <li><a href="nfl-picks-predictions-against-the-spread-v16.html">NFL Analysis - December 19, 2025</a><span class="ca-date">2025-12-19</span></li>
     <li><a href="nfl-dec19.html">NFL Analysis - December 18, 2025</a><span class="ca-date">2025-12-18</span></li>
+    <li><a href="rams-vs-seahawks-nfl-betting-history.html">Rams vs Seahawks Betting History: ATS, Odds and Results</a><span class="ca-date">2025-12-18</span></li>
+    <li><a href="buccaneers-vs-saints-nfl-betting-history.html">Buccaneers vs Saints Betting History: ATS, Odds and Results</a><span class="ca-date">2025-12-07</span></li>
     <li><a href="nfl-picks-predictions-against-the-spread-v17.html">NFL Week 14 Preview - December 7, 2025</a><span class="ca-date">2025-12-07</span></li>
     <li><a href="nfl-picks-predictions-against-the-spread-v18.html">NFL Week 14 TNF - December 5, 2025</a><span class="ca-date">2025-12-05</span></li>
     <li><a href="archives/nfl/2025-12-01.html">NFL Archive - 2025-12-01</a><span class="ca-date">2025-12-01</span></li>
@@ -1554,5 +1624,50 @@ a.home{color:#00e5ff;text-decoration:none;font-weight:700}
     <li><a href="college-football-picks-predictions-against-the-spread-v18.html">College Football Picks - Week 1, November 1, 2025</a><span class="ca-date">2025-11-01</span></li>
   </ul>
 </div>
+<script>
+(() => {
+ const form = document.querySelector('#archive-filters');
+ const query = form.querySelector('#find-game');
+ const sport = form.querySelector('#find-sport');
+ const month = form.querySelector('#find-month');
+ const months = new Set();
+ const normalize = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+ const groups = Array.from(document.querySelectorAll('.ca-list'), list => {
+   const heading = list.previousElementSibling;
+   const name = heading.firstChild.textContent.trim();
+   sport.add(new Option(name, name));
+   const rows = Array.from(list.children, item => {
+     const date = item.querySelector('.ca-date').textContent.slice(0,7);
+     if (/^\d{4}-\d{2}$/.test(date)) months.add(date);
+     return {item, date, text:normalize(item.querySelector('summary, a').textContent)};
+   });
+   return {heading, name, list, rows};
+ });
+ [...months].sort().reverse().forEach(m => month.add(new Option(m,m)));
+ function filter() {
+   const terms = normalize(query.value.trim()).split(/\s+/);
+   let total = 0;
+   for (const group of groups) {
+     let count = 0;
+     const include = !sport.value || sport.value === group.name;
+     for (const row of group.rows) {
+       const match = include && (!month.value || month.value === row.date) && terms.every(term => row.text.includes(term));
+       if (row.item.hidden === match) row.item.hidden = !match;
+       if (match) count++;
+     }
+     group.list.hidden = group.heading.hidden = !count;
+     group.heading.querySelector('.ca-count').textContent = count;
+     total += count;
+   }
+   document.getElementById('found-games').textContent = total ? total.toLocaleString() + (total === 1 ? ' article' : ' articles') : 'No articles match. Clear a filter or try another team.';
+ }
+ form.addEventListener('input', filter);
+ form.addEventListener('submit', event => event.preventDefault());
+ form.addEventListener('reset', () => setTimeout(filter, 0));
+ window.addEventListener('pageshow', filter);
+ form.hidden = false;
+ filter();
+})();
+</script>
 </body>
 </html>
