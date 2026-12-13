@@ -953,19 +953,6 @@ def featured_article_is_current():
     return bool(dates) and max(dates) >= today
 
 
-def team_emblems(widget):
-    """Use the team abbreviations in the published odds, without remote images."""
-    teams = re.findall(r'class="fg-team-cell"[^>]*>.*?<span[^>]*>([^<]+)</span>', widget, re.S)
-    if len(teams) != 2:
-        raise ValueError("Expected two teams in the featured odds before publication")
-    from html import escape, unescape
-    labels = iter(teams * 2)
-    def emblem(match):
-        name = escape(unescape(next(labels).strip()))
-        return f'<b aria-hidden="true" class="fg-emblem">{name}</b>'
-    return re.sub(r'<img\b[^>]*>', emblem, widget)
-
-
 def sync_live_widget(index_content, *, verify=False):
     """Replace the widget with today's marquee game from the live ESPN slate."""
     import datetime as _dt
@@ -979,20 +966,21 @@ def sync_live_widget(index_content, *, verify=False):
         return not verify
     print(f"  No featured article for today; live marquee game: {key.upper()} "
           f"{game['away']['name']} @ {game['home']['name']} ({game['start'].isoformat()})")
-    new_preview = team_emblems(current_slate.featured_widget_html(key, game, now_pt))
+    from broadcast import render
+    new_preview = render(key, game, now_pt)
     pattern = r'<!-- FEATURED-GAME-PREVIEW-START.*?<!-- FEATURED-GAME-PREVIEW-END -->'
     if not re.search(pattern, index_content, re.DOTALL):
         print("  ERROR: FEATURED-GAME-PREVIEW markers missing from index.html.")
         return False
     updated = re.sub(pattern, lambda m: new_preview, index_content, count=1, flags=re.DOTALL)
-    strip = lambda s: re.sub(r'refreshed [A-Z][a-z]+ \d{1,2} at [0-9:]+ [AP]M PT', '', s)
-    if strip(updated) == strip(index_content):
+    strip = lambda s: re.sub(r'<time datetime="[^"]+">[A-Z][a-z]+ \d{1,2} at [0-9:]+ [AP]M PT', '', s)
+    if updated == index_content or (verify and strip(updated) == strip(index_content)):
         print("  Already in sync - no changes needed.")
         return True
     if verify:
         print("  ERROR: published widget differs from the current live slate.")
         return False
-    with open(INDEX_PATH, 'w', encoding='utf-8') as f:
+    with open(INDEX_PATH, 'w', newline=chr(10), encoding='utf-8') as f:
         f.write(updated)
     print("  SUCCESS: homepage Featured Game widget updated from the live slate.")
     return True
@@ -1068,7 +1056,8 @@ def sync_preview():
         return False
 
     # Generate new preview HTML
-    new_preview = team_emblems(generate_preview_html(data, page_filename))
+    from broadcast import article_card
+    new_preview = article_card(data,page_filename)
 
     # Replace between the stable markers when present. Older homepage builds
     # shipped the widget without these comments, so fall back to replacing the
@@ -1096,7 +1085,7 @@ def sync_preview():
         print("\n  Already in sync - no changes needed.")
         return True
 
-    with open(INDEX_PATH, 'w', encoding='utf-8') as f:
+    with open(INDEX_PATH, 'w', newline=chr(10), encoding='utf-8') as f:
         f.write(updated_content)
 
     # Sanity checks on the new content
@@ -1147,162 +1136,10 @@ def verify_sync():
         print("  ERROR: Could not extract game data")
         return False
 
-    # Check internal consistency of index.html. Prefer the current stable
-    # markers, but support the homepage aside wrapper used by newer builds.
-    section_match = re.search(
-        r'<!-- FEATURED-GAME-PREVIEW-START.*?(.*?)<!-- FEATURED-GAME-PREVIEW-END -->',
-        index_content,
-        re.DOTALL,
-    )
-    if not section_match:
-        section_match = re.search(
-            r'<aside\b(?=[^>]*\bfeatured-game-widget\b)[^>]*>(.*?)</aside>',
-            index_content,
-            re.DOTALL | re.IGNORECASE,
-        )
-    if not section_match:
-        print("  ERROR: No featured game section found in index.html")
-        return False
-
-    section = section_match.group(1)
-    if page_filename not in section:
-        print(f"  ERROR: Homepage Featured Game widget does not link to current page: {page_filename}")
-        return False
-
-    # Extract team logo IDs from the section (could be numeric for NCAA or abbreviations for pro)
-    logos = re.findall(r'teamlogos/\w+/500/(\w+)\.png', section, re.IGNORECASE)
-    if not logos:
-        logos = re.findall(r'class="fg-emblem">([^<]+)</b>', section)
-    if len(logos) < 2:
-        print("  WARNING: Could not find team logos in preview section")
-        return True
-
-    header_away_logo = logos[0].upper()
-    header_home_logo = logos[1].upper()
-
-    # For NCAA teams, logo IDs are numeric (130, 356) but abbreviations are text (MICH, ILL)
-    # Convert numeric logo IDs to abbreviations for comparison
-    if header_away_logo.isdigit():
-        _, header_away = get_ncaab_team_info(header_away_logo)
-        header_away = header_away.upper()
-    else:
-        header_away = header_away_logo
-
-    if header_home_logo.isdigit():
-        _, header_home = get_ncaab_team_info(header_home_logo)
-        header_home = header_home.upper()
-    else:
-        header_home = header_home_logo
-
-    # Extract team abbrs from the betting lines table (look for team abbreviation spans)
-    lines_abbrs = re.findall(r'class="fg-team-cell"[^>]*>.*?<span[^>]*>\s*(\w{2,5})\s*</span>', section, re.DOTALL)
-    if len(lines_abbrs) < 2:
-        lines_abbrs = re.findall(r'<span[^>]*font-weight: 600[^>]*>\s*(\w{2,5})\s*</span>', section)
-    if len(lines_abbrs) >= 2:
-        lines_away = lines_abbrs[0].upper()
-        lines_home = lines_abbrs[1].upper()
-    else:
-        lines_away = header_away
-        lines_home = header_home
-
-    errors = []
-
-    # Check header logos match betting lines (abbreviations should match)
-    if header_away != lines_away:
-        errors.append(f"Header team {header_away} but betting lines show {lines_away}")
-    if header_home != lines_home:
-        errors.append(f"Header team {header_home} but betting lines show {lines_home}")
-
-    # Check index.html matches featured game page
-    if header_away != data['away_abbr'].upper():
-        errors.append(f"Index shows {header_away} but {page_filename} has {data['away_abbr']}")
-    if header_home != data['home_abbr'].upper():
-        errors.append(f"Index shows {header_home} but {page_filename} has {data['home_abbr']}")
-
-    # CRITICAL: Check for raw numeric IDs displayed as team names (the bug that broke the homepage)
-    team_name_spans = re.findall(r'font-weight: 700[^>]*>([^<]+)</div>', section)
-    for name in team_name_spans:
-        name = name.strip()
-        if name.isdigit():
-            errors.append(f"Team name is showing raw number '{name}' instead of a real team name - BROKEN!")
-
-    if errors:
-        print(f"\n  MISMATCH DETECTED:")
-        for e in errors:
-            print(f"    [ERROR] {e}")
-        print(f"\n  FIX: Run this script without --verify to sync automatically")
-        print("=" * 60)
-        return False
-
-    # Extract team logo IDs from the section (could be numeric for NCAA or abbreviations for pro)
-    logos = re.findall(r'teamlogos/\w+/500/(\w+)\.png', section, re.IGNORECASE)
-    if not logos:
-        logos = re.findall(r'class="fg-emblem">([^<]+)</b>', section)
-    if len(logos) < 2:
-        print("  WARNING: Could not find team logos in preview section")
-        return True
-
-    header_away_logo = logos[0].upper()
-    header_home_logo = logos[1].upper()
-
-    # For NCAA teams, logo IDs are numeric (130, 356) but abbreviations are text (MICH, ILL)
-    # Convert numeric logo IDs to abbreviations for comparison
-    if header_away_logo.isdigit():
-        _, header_away = get_ncaab_team_info(header_away_logo)
-        header_away = header_away.upper()
-    else:
-        header_away = header_away_logo
-
-    if header_home_logo.isdigit():
-        _, header_home = get_ncaab_team_info(header_home_logo)
-        header_home = header_home.upper()
-    else:
-        header_home = header_home_logo
-
-    # Extract team abbrs from the betting lines table (look for team abbreviation spans)
-    lines_abbrs = re.findall(r'class="fg-team-cell"[^>]*>.*?<span[^>]*>\s*(\w{2,5})\s*</span>', section, re.DOTALL)
-    if len(lines_abbrs) < 2:
-        lines_abbrs = re.findall(r'<span[^>]*font-weight: 600[^>]*>\s*(\w{2,5})\s*</span>', section)
-    if len(lines_abbrs) >= 2:
-        lines_away = lines_abbrs[0].upper()
-        lines_home = lines_abbrs[1].upper()
-    else:
-        lines_away = header_away
-        lines_home = header_home
-
-    errors = []
-
-    # Check header logos match betting lines (abbreviations should match)
-    if header_away != lines_away:
-        errors.append(f"Header team {header_away} but betting lines show {lines_away}")
-    if header_home != lines_home:
-        errors.append(f"Header team {header_home} but betting lines show {lines_home}")
-
-    # Check index.html matches featured game page
-    if header_away != data['away_abbr'].upper():
-        errors.append(f"Index shows {header_away} but {page_filename} has {data['away_abbr']}")
-    if header_home != data['home_abbr'].upper():
-        errors.append(f"Index shows {header_home} but {page_filename} has {data['home_abbr']}")
-
-    # CRITICAL: Check for raw numeric IDs displayed as team names (the bug that broke the homepage)
-    team_name_spans = re.findall(r'font-weight: 700[^>]*>([^<]+)</div>', section)
-    for name in team_name_spans:
-        name = name.strip()
-        if name.isdigit():
-            errors.append(f"Team name is showing raw number '{name}' instead of a real team name - BROKEN!")
-
-    if errors:
-        print(f"\n  MISMATCH DETECTED:")
-        for e in errors:
-            print(f"    [ERROR] {e}")
-        print(f"\n  FIX: Run this script without --verify to sync automatically")
-        print("=" * 60)
-        return False
-    else:
-        print(f"\n  SYNCED: index.html preview matches {page_filename}")
-        print(f"  Game: {data['away_abbr']} @ {data['home_abbr']} ({data['sport']})")
-        print("=" * 60)
-        return True
+    from broadcast import article_card
+    expected = article_card(data,page_filename)
+    stamp = lambda x: re.sub(r'<time [^>]*>.*?</time>', '',x)
+    return stamp(expected) in stamp(index_content)
 
 
 if __name__ == '__main__':

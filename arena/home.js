@@ -30,20 +30,25 @@ function renderBlog(html) {
 // The same job publishes both files. Reject mixed versions during a deployment.
 async function refreshRecord() {
   const options = {cache:'no-cache', priority:'low'};
-  const {overall} = await (await fetch('data/records_totals.json',options)).json();
+  const {overall,by_sport} = await (await fetch('data/records_totals.json',options)).json();
   const stats = document.querySelector('#stats');
-  if (stats.dataset.record === overall.record && Number(stats.dataset.units) === overall.units) return;
+  const nfl = by_sport?.NFL?.record;
+  if (!/^\d+-\d+-\d+$/.test(nfl)) return;
+  if (stats.dataset.nfl === nfl && stats.dataset.record === overall.record && Number(stats.dataset.units) === overall.units) return;
   const rows = await (await fetch('all-records.json',options)).json();
   if (rows.length !== overall.bets) return;
+  const football = {W:0,L:0,P:0};
   const monthly = new Map();
   const tally = {W:0,L:0,P:0};
   for (const row of rows) {
     const [month,day,year] = row.Date.split('/').map(Number);
     if (!year || !day || !month || month>12 || !Object.hasOwn(tally,row.Result)) return;
     tally[row.Result]++;
+    if(row.Sport==='NFL') football[row.Result]++;
     const key = Date.UTC(year,month-1,1);
     monthly.set(key,(monthly.get(key)||0)+Number(row.ProfitLoss));
   }
+  if([football.W,football.L,football.P].join('-')!==nfl) return;
   const record = [tally.W,tally.L,tally.P].join('-');
   const rate = (100*tally.W/(tally.W+tally.L)).toFixed(1)+'%';
   const months = [...monthly.keys()].sort((a,b)=>a-b);
@@ -64,7 +69,7 @@ async function refreshRecord() {
     <polygon points="5,85 ${line} 495,85" fill="url(#fill)"/>
     <polyline points="${line}" fill="none" stroke="#c2ffff" stroke-width="2.5"/>
     ${dots.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.2" fill="white"/>`).join('')}</svg>
-    <div><span>W – L<b>${w} – ${l}</b></span><span>Win %<b>${rate}</b></span><span>Units<b>${units>0?'+':''}${units.toFixed(1)}</b></span></div>`;
+    <div><span>W – L<b>${w} – ${l}</b></span><span>Win %<b>${rate}</b></span><span class="nfl-record" title="NFL wins, losses and pushes">NFL Record<b>${nfl.replaceAll('-','–')}</b></span></div>`;
 }
 // Navigation
 const menu = document.querySelector('header button');

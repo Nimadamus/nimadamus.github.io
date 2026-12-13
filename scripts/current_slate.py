@@ -126,6 +126,9 @@ def _team(c):
         "short": t.get("shortDisplayName") or t.get("name") or "",
         "abbr": t.get("abbreviation") or "",
         "logo": t.get("logo") or "",
+        "team_id": str(t.get("id") or ""),
+        "color": t.get("color"),
+        "season_record": next((r["summary"] for r in c.get("records") or [] if r.get("summary") and (r.get("type") in ("total","ytd") or r.get("name")=="overall")), None),
         "record": rec,
         "rank": rank if isinstance(rank, int) and 0 < rank <= 25 else None,
         "score": c.get("score"),
@@ -151,6 +154,7 @@ def parse_event(e, league_name=None):
     return {
         "id": e.get("id"),
         "start": start,
+        "scheduled": st.get("name") == "STATUS_SCHEDULED",
         "state": st.get("state"),             # pre / in / post
         "status": st.get("shortDetail") or st.get("detail") or "",
         "completed": bool(st.get("completed")),
@@ -627,7 +631,7 @@ def pick_featured(now_pt, slates=None):
                 print(f"  [featured] {key} fetch failed: {e}")
                 continue
         for g in data["events"]:
-            if g["state"] == "pre" and g["start"] > now_pt:
+            if g.get("scheduled") and g["state"] == "pre" and g["start"] > now_pt:
                 pool.append((key, g))
     if not pool:
         return None, None
