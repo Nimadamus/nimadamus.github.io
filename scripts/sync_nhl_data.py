@@ -20,6 +20,10 @@ import os
 import re
 import sys
 import urllib.request
+import shutil
+import tempfile
+from pathlib import Path
+from html import escape
 from datetime import datetime
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -28,6 +32,8 @@ API_URL = "https://api-web.nhle.com/v1/standings/now"
 
 TEAM_NAME_MAP = {
     "Utah Hockey Club": "Utah Mammoth",
+    "NY Rangers Rangers": "New York Rangers",
+    "NY Islanders Islanders": "New York Islanders",
     "Arizona Coyotes": "Utah Mammoth",
 }
 
@@ -170,7 +176,7 @@ def compute_league_summary(teams):
 SEASON = {"label": "2025-26", "final_through": None}  # set by main()
 
 
-def save_json(teams, summary, date_str):
+def save_json(teams, summary, date_str, target=None):
     """Write the canonical JSON data file."""
     data = {
         "last_updated": date_str,
@@ -180,9 +186,9 @@ def save_json(teams, summary, date_str):
         "league_summary": summary,
         "teams": teams,
     }
-    with open(JSON_PATH, "w", encoding="utf-8") as f:
+    with open(target or JSON_PATH, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2)
-    print(f"Updated {JSON_PATH}")
+    print(f"Updated {target or JSON_PATH}")
 
 
 def relabel(html, date_str):
@@ -206,9 +212,46 @@ def fmt_pct(numerator, denominator):
     return f"{numerator / denominator * 100:.1f}%"
 
 
-def update_splits_page(teams, summary, date_str):
+def display_team(team):
+    return TEAM_NAME_MAP.get(team["name"], team["name"])
+
+
+def scoring_rows(teams):
+    rows = []
+    for team in sorted(teams, key=display_team):
+        gp, gf, ga = team["gp"], team["gf"], team["ga"]
+        if gp <= 0:
+            raise ValueError("A scoring average requires completed games")
+        rows.append(f'<tr><td>{escape(display_team(team))}</td><td>{gp}</td>'
+                    f'<td>{gf/gp:.2f}</td><td>{ga/gp:.2f}</td><td>{(gf+ga)/gp:.2f}</td></tr>')
+    return "\n".join(rows)
+
+
+def venue_notes(teams):
+    """Compute observations from the same snapshot used for the division tables."""
+    samples = []
+    for team in teams:
+        home = team["hw"] + team["hl"] + team["hotl"]
+        road = team["rw"] + team["rl"] + team["rotl"]
+        if home and road:
+            samples.append((team, home, road, team["hw"]/home - team["rw"]/road))
+    if not samples:
+        return "<p>Venue comparisons need games both at home and on the road.</p>"
+    rows = []
+    for label, key in [("Largest home minus road difference", lambda x: x[3]),
+                       ("Smallest home minus road difference", lambda x: -x[3])]:
+        t, home, road, diff = max(samples, key=key)
+        rows.append(
+            f'<div class="observation"><h4>{label} · {escape(display_team(t))}</h4>'
+            f'<p>Home wins {t["hw"]} of {home} ({fmt_pct(t["hw"], home)}). '
+            f'Road wins {t["rw"]} of {road} ({fmt_pct(t["rw"], road)}). '
+            f'The gap is {diff*100:+.1f} percentage points.</p></div>')
+    return "\n".join(rows)
+
+
+def update_splits_page(teams, summary, date_str, directory=None):
     """Update nhl-home-away-splits.html from JSON data."""
-    path = os.path.join(REPO_ROOT, "nhl-home-away-splits.html")
+    path = os.path.join(directory or REPO_ROOT, "nhl-home-away-splits.html")
     with open(path, "r", encoding="utf-8") as f:
         html = f.read()
 
@@ -264,25 +307,33 @@ def update_splits_page(teams, summary, date_str):
             a_cls = ' class="high-green"' if aw_ratio >= 0.60 else (' class="low-red"' if aw_ratio <= 0.36 else '')
             awpct_cls = a_cls
 
-            row = f' <tr><td>{t["name"]}</td><td>{overall}</td>'
+            row = f' <tr><td>{escape(display_team(t))}</td><td>{overall}</td>'
             row += f'<td{h_cls}>{home}</td><td{hwpct_cls}>{h_wpct}</td><td{hptspct_cls}>{h_ptspct}</td>'
             row += f'<td{a_cls}>{away}</td><td{awpct_cls}>{a_wpct}</td><td>{a_ptspct}</td></tr>'
             rows.append(row)
 
         tbody_html = "\n".join(rows)
         pattern = rf'(division-label">{div_name} Division</div>.*?<tbody>\n)(.*?)(</tbody>)'
-        html = re.sub(pattern, rf'\g<1>{tbody_html}\n \3', html, flags=re.DOTALL)
+        html, count = re.subn(pattern, lambda match: match[1] + tbody_html + "\n " + match[3],
+                              html, flags=re.DOTALL)
+        if count != 1:
+            raise ValueError(f"Expected one {div_name} table, found {count}")
 
-    with open(path, "w", encoding="utf-8") as f:
+    start, end = "<!-- VENUE-NOTES -->", "<!-- END-VENUE-NOTES -->"
+    if html.count(start) != 1 or html.count(end) != 1 or html.index(end) < html.index(start):
+        raise ValueError("Missing or duplicate venue notes markers")
+    html = html[:html.index(start)+len(start)] + "\n" + venue_notes(teams) + "\n" + html[html.index(end):]
+
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(html)
     print(f"Updated {path}")
 
 
-def update_totals_page(teams, summary, date_str):
+def update_totals_page(teams, summary, date_str, directory=None):
     """Update nhl-totals-trends.html - summary cards and date only.
     O/U records come from Action Network, not NHL API, so we only update
     GF/GP, GA/GP, Combined, and league summary values."""
-    path = os.path.join(REPO_ROOT, "nhl-totals-trends.html")
+    path = os.path.join(directory or REPO_ROOT, "nhl-totals-trends.html")
     with open(path, "r", encoding="utf-8") as f:
         html = f.read()
 
@@ -305,51 +356,50 @@ def update_totals_page(teams, summary, date_str):
         r'(<h3>Lowest Scoring</h3>\s*<div class="value">)[^<]+(</div>)',
         rf'\g<1>{lowest[0]["abbrev"]} {lowest[1]:.2f}\2', html)
 
-    # Update per-team GF/GP, GA/GP, Combined in the table
-    for t in teams:
-        gfgp = round(t["gf"] / max(t["gp"], 1), 2)
-        gagp = round(t["ga"] / max(t["gp"], 1), 2)
-        combined = round((t["gf"] + t["ga"]) / max(t["gp"], 1), 2)
-        # Find the row for this team and update GF/GP, GA/GP, Combined columns
-        pattern = rf'(<td>{re.escape(t["name"])}</td>.*?<td>\d+\.\d+%</td><td>)\d+\.\d+(</td><td>)\d+\.\d+(</td><td>)\d+\.\d+(</td>)'
-        replacement = rf'\g<1>{gfgp:.2f}\g<2>{gagp:.2f}\g<3>{combined:.2f}\4'
-        html = re.sub(pattern, replacement, html)
+    # Refresh only the current section. Historical O/U decisions have a separate source.
+    before, marker, archive = html.partition("<!-- Team O/U Records Table -->")
+    if not marker or before.count('<tbody id="scoring-rows">') != 1:
+        raise ValueError("Missing scoring or archive marker")
+    before, count = re.subn(r'(<tbody id="scoring-rows">).*?(</tbody>)',
+                            lambda m: m[1] + "\n" + scoring_rows(teams) + "\n" + m[2],
+                            before, flags=re.S)
+    if count != 1:
+        raise ValueError("Scoring table did not render")
+    html = relabel(before, date_str) + marker + archive
 
-    html = relabel(html, date_str)
-
-    with open(path, "w", encoding="utf-8") as f:
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(html)
     print(f"Updated {path}")
 
 
-def update_trends_page(teams, date_str):
+def update_trends_page(teams, date_str, directory=None):
     """Update nhl-team-trends.html - overall records only (ATS data from Action Network)."""
-    path = os.path.join(REPO_ROOT, "nhl-team-trends.html")
+    path = os.path.join(directory or REPO_ROOT, "nhl-team-trends.html")
     with open(path, "r", encoding="utf-8") as f:
         html = f.read()
 
     # Update each team's overall record in the table
     for t in teams:
         overall = f'{t["w"]}-{t["l"]}-{t["otl"]}'
-        pattern = rf'(<td>{re.escape(t["name"])}</td><td>)\d+-\d+-\d+(</td>)'
+        pattern = rf'(<td>{re.escape(display_team(t))}</td><td>)\d+-\d+-\d+(</td>)'
         html = re.sub(pattern, rf'\g<1>{overall}\2', html)
 
     html = relabel(html, date_str)
 
-    with open(path, "w", encoding="utf-8") as f:
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(html)
     print(f"Updated {path}")
 
 
-def update_hub_page(date_str):
+def update_hub_page(date_str, directory=None):
     """Update nhl-betting-hub.html date reference."""
-    path = os.path.join(REPO_ROOT, "nhl-betting-hub.html")
+    path = os.path.join(directory or REPO_ROOT, "nhl-betting-hub.html")
     with open(path, "r", encoding="utf-8") as f:
         html = f.read()
 
     html = relabel(html, date_str)
 
-    with open(path, "w", encoding="utf-8") as f:
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(html)
     print(f"Updated {path}")
 
@@ -357,7 +407,24 @@ def update_hub_page(date_str):
 def validate(teams):
     """Validate internal consistency of parsed data."""
     errors = []
+    if any(type(t.get(k)) is not int or t[k] < 0
+           for t in teams for k in ("gf", "ga", "gp", "pts", "w", "l", "otl",
+                                      "hw", "hl", "hotl", "rw", "rl", "rotl")):
+        return ["Missing, negative or fractional NHL count"]
+    if sum(t["gf"] - t["ga"] for t in teams):
+        errors.append("League goals for and against do not balance")
+    if any(t["pts"] != 2 * t["w"] + t["otl"] for t in teams):
+        errors.append("Standings points do not match wins and overtime losses")
+    if len(teams) != 32 or len({t["abbrev"] for t in teams}) != 32:
+        errors.append("Expected 32 distinct NHL team abbreviations")
+    for division in ("Atlantic", "Metropolitan", "Central", "Pacific"):
+        if sum(t["division"] == division for t in teams) != 8:
+            errors.append(f"Expected eight teams in {division}")
+    if sum(t["w"] for t in teams) != sum(t["l"] + t["otl"] for t in teams):
+        errors.append("League wins and losses do not balance")
     for t in teams:
+        if any(t[k] < 0 for k in ("hw","hl","hotl","rw","rl","rotl")):
+            errors.append(f'{t["name"]}: negative venue count')
         hgp = t["hw"] + t["hl"] + t["hotl"]
         agp = t["rw"] + t["rl"] + t["rotl"]
         if hgp + agp != t["gp"]:
@@ -371,11 +438,11 @@ def validate(teams):
     return errors
 
 
-def post_write_validate():
+def post_write_validate(target=None):
     """Re-read the written JSON and verify integrity. Returns list of errors."""
     errors = []
     try:
-        with open(JSON_PATH, "r", encoding="utf-8") as f:
+        with open(target or JSON_PATH, "r", encoding="utf-8") as f:
             data = json.load(f)
     except Exception as e:
         return [f"Cannot read JSON after write: {e}"]
@@ -413,6 +480,61 @@ def post_write_validate():
         print("POST-WRITE VALIDATION: PASS (32 teams, no nulls, all records consistent)")
 
     return errors
+
+
+def publish_snapshot(teams, summary, date_str):
+    """Render off-site, then replace files from the same volume, JSON last."""
+    errors = validate(teams)
+    if errors:
+        raise ValueError("; ".join(errors))
+    # Reject an older feed even if its standings are internally consistent.
+    if Path(JSON_PATH).exists():
+        prior = json.loads(Path(JSON_PATH).read_text(encoding="utf-8"))
+        season = prior.get("season")
+        if season and season > SEASON["label"]:
+            raise ValueError("Refusing to replace standings with an earlier season")
+        if season == SEASON["label"]:
+            previous_gp = {t["abbrev"]: t["gp"] for t in prior["teams"]}
+            if any(t["gp"] < previous_gp.get(t["abbrev"], 0) for t in teams):
+                raise ValueError("Refusing a same-season games-played rollback")
+    directory = Path(REPO_ROOT)
+    names = ["nhl-home-away-splits.html", "nhl-totals-trends.html", "nhl-betting-hub.html"]
+    # Preserve the archived puck line sample until a matching season is available.
+    trends = "nhl-team-trends.html"
+    if f"NHL Team Trends {SEASON['label']}" in (directory / trends).read_text(encoding="utf-8"):
+        names.append(trends)
+    json_name = Path(JSON_PATH).name
+    with tempfile.TemporaryDirectory(prefix=".nhl-stage-", dir=directory) as tmp:
+        stage = Path(tmp)
+        for name in names:
+            shutil.copy2(directory / name, stage / name)
+        update_splits_page(teams, summary, date_str, stage)
+        update_totals_page(teams, summary, date_str, stage)
+        if trends in names:
+            update_trends_page(teams, date_str, stage)
+        update_hub_page(date_str, stage)
+        save_json(teams, summary, date_str, stage / json_name)
+        errors = post_write_validate(stage / json_name)
+        if errors:
+            raise ValueError("; ".join(errors))
+
+        # Back up original bytes before the first replacement. On a normal write
+        # failure restore every replaced file, leaving the prior date retryable.
+        names.append(json_name)
+        previous = stage / "previous"
+        previous.mkdir()
+        for name in names:
+            if (directory / name).exists():
+                shutil.copy2(directory / name, previous / name)
+        written = []
+        try:
+            for name in names:
+                os.replace(stage / name, directory / name)
+                written.append(name)
+        except OSError:
+            for name in reversed(written):
+                os.replace(previous / name, directory / name)
+            raise
 
 
 def main():
@@ -464,49 +586,7 @@ def main():
     print(f"Road Win %: {summary['road_win_pct']}")
     print(f"Avg Combined Goals: {summary['avg_combined_goals']}")
 
-    # Step 5: Save JSON (single source of truth)
-    save_json(teams, summary, date_str)
-
-    # Step 5b: Backup current JSON before overwriting
-    backup_path = JSON_PATH + ".bak"
-    if os.path.exists(JSON_PATH):
-        with open(JSON_PATH, "r", encoding="utf-8") as f:
-            backup_content = f.read()
-        with open(backup_path, "w", encoding="utf-8") as f:
-            f.write(backup_content)
-
-    # Step 6: Save JSON and update all HTML pages
-    save_json(teams, summary, date_str)
-    update_splits_page(teams, summary, date_str)
-    update_totals_page(teams, summary, date_str)
-    # nhl-team-trends.html also carries ATS and puck line columns from a static
-    # source for its own season. Never relabel it to a new season whose ATS data
-    # we do not have; it keeps its season until that data exists.
-    trends_html = open(os.path.join(REPO_ROOT, "nhl-team-trends.html"), encoding="utf-8").read()
-    if SEASON["label"] in trends_html:
-        update_trends_page(teams, date_str)
-    else:
-        print(f"nhl-team-trends.html left on its own season: no {SEASON['label']} ATS source yet.")
-    update_hub_page(date_str)
-
-    # Step 7: Post-write validation
-    post_errors = post_write_validate()
-    if post_errors:
-        print("\nPOST-WRITE VALIDATION FAILED. Rolling back to previous data.")
-        for e in post_errors:
-            print(f"  - {e}")
-        # Restore backup
-        if os.path.exists(backup_path):
-            with open(backup_path, "r", encoding="utf-8") as f:
-                restored = f.read()
-            with open(JSON_PATH, "w", encoding="utf-8") as f:
-                f.write(restored)
-            print("Restored previous JSON from backup.")
-        sys.exit(1)
-
-    # Clean up backup
-    if os.path.exists(backup_path):
-        os.remove(backup_path)
+    publish_snapshot(teams, summary, date_str)
 
     print("\n" + "=" * 60)
     print("ALL NHL DATA PAGES SYNCED AND POST-VALIDATED SUCCESSFULLY")

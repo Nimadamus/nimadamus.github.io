@@ -70,7 +70,7 @@
  @media (hover: hover) and (pointer: fine) { .dropdown:hover .dropdown-content { display: block; } }
  .dropdown.active .dropdown-content { display: block; animation: dropdownFade 0.3s ease; }
  .dropdown.active .dropbtn { color: var(--neon-gold); text-shadow: 0 0 15px var(--neon-gold), 0 2px 8px rgba(0, 0, 0, 0.8); }
- .betlegend-logo { position: fixed; top: 15px; left: 20px; z-index: 1001; font-family: 'Orbitron', sans-serif; font-size: 1.8rem; font-weight: 900; text-decoration: none; color: #fff; letter-spacing: 2px; text-shadow: 0 0 20px rgba(255,255,255,0.5); }
+ .betlegend-logo { display: block; width: fit-content; margin: 16px auto; position: relative; z-index: 1001; font-family: 'Orbitron', sans-serif; font-size: 1.8rem; font-weight: 900; text-decoration: none; color: #fff; letter-spacing: 2px; text-shadow: 0 0 20px rgba(255,255,255,0.5); }
  .betlegend-logo span { color: #00e0ff; text-shadow: 0 0 30px #00e0ff, 0 0 60px #00e0ff; }
 
  .section-title { font-size: 24px; text-align: center; margin: 40px 0 20px 0; color: var(--glow-color); text-shadow: 0 0 10px var(--glow-color); }
@@ -174,9 +174,10 @@
  </div>
 
  <!-- Main ATS Table -->
+ <p class="observation"><strong>Archived 2025–26 season.</strong> Cover rates use only the recorded puck line decisions. Game counts differ by team. See <a href="nhl-home-away-splits.html">newer NHL splits</a> for current standings.</p>
  <h2 class="section-title">Puck Line (ATS) Records - All 32 Teams</h2>
  <p style="text-align:center;font-family:'Roboto',sans-serif;color:#aaa;font-size:14px;margin-bottom:15px;">Sorted by puck line cover percentage, highest to lowest</p>
- <div class="table-container">
+ <div class="table-container" tabindex="0" role="region" aria-label="Scrollable historical puck line results">
  <table>
  <thead>
  <tr><th>#</th><th>Team</th><th>Overall</th><th>PL Wins</th><th>PL Losses</th><th>Cover %</th><th>O/U</th></tr>
@@ -218,37 +219,19 @@
  </table>
  </div>
 
- <!-- Observations -->
- <h2 class="section-title">Observations</h2>
-
+ <h2 class="section-title">How to read the archived sample</h2>
  <div class="observation">
- <h4>Best ATS: Boston Bruins</h4>
- <p>Boston leads the NHL in puck line coverage at 64.3% (45-25). With a strong 39-23-8 straight-up record, the Bruins frequently win by multiple goals, particularly at home where they hold a dominant 26-9-1 record. Their 8 overtime losses, relatively few compared to other contenders, help maintain their strong ATS profile. A coverage rate this consistent is worth plugging into the <a href="ev-calculator.html" style="color:#FFD700;text-decoration:none;border-bottom:1px solid rgba(255,215,0,0.3);">expected value calculator</a> to measure real edge against the puck line.</p>
+ <h4>Why Boston has two different records</h4>
+ <p>Boston finished 45-27-10 overall, an 82-game record. The puck line columns show 45 covers and 25 misses in 70 graded games. Dividing 45 by 70 gives 64.3%. The other 12 games are outside this sample and cannot be treated as wins, losses or pushes.</p>
  </div>
-
  <div class="observation">
- <h4>Worst ATS: Florida Panthers</h4>
- <p>Florida sits last in puck line coverage at 33.3% (23-46), despite holding a 34-32-3 straight-up record. The Panthers play a disproportionate number of close games, and their low OTL count of 3 means most losses are regulation losses. When they win, it tends to be by slim margins.</p>
+ <h4>How much separates the top two?</h4>
+ <p>Philadelphia covered 44 of 69, or 63.8%. One more cover in place of a miss would give 45 of 69, or 65.2%. That would reverse the order. Treat a small ranking gap cautiously, especially when samples differ.</p>
  </div>
-
  <div class="observation">
- <h4>Chicago's ATS Disconnect</h4>
- <p>The Blackhawks carry a 44-26 puck line record (62.9% cover rate) despite a below-.500 straight-up record of 26-31-13. As frequent underdogs, they benefit from the +1.5 cushion by keeping games within one goal or winning outright. Their 13 overtime losses all count as puck line covers.</p>
- </div>
-
- <div class="observation">
- <h4>Carolina and Dallas: Strong SU, Weak ATS</h4>
- <p>Carolina (45-19-6 SU, 37.1% ATS) and Dallas (43-16-11 SU, 40.6% ATS) demonstrate how winning teams can struggle against the puck line. Both teams win frequently but often by single-goal margins, and their status as regular favorites means the -1.5 line works against them. Their <a href="nhl-home-away-splits.html" style="color:#FFD700;text-decoration:none;border-bottom:1px solid rgba(255,215,0,0.3);">home vs road performance</a> adds further context to the pattern.</p>
- </div>
-
- <div class="observation">
- <h4>Colorado's Moderate ATS Despite Dominance</h4>
- <p>Colorado's league-best 46-13-10 straight-up record translates to only a 50.7% puck line cover rate. Their 10 overtime losses all count as puck line non-covers, and their heavy favorite status means the -1.5 line is in play most nights. Even dominant teams face ATS regression when one-goal games accumulate.</p>
- </div>
-
- <div class="observation">
- <h4>OTL Impact on Puck Line</h4>
- <p>Teams with high overtime loss totals tend to show divergent SU and ATS profiles. Overtime losses count as one-goal defeats, which means a PL cover for the underdog side. Pittsburgh (16 OTL), Los Angeles (16 OTL), and Vegas (14 OTL) all illustrate this dynamic.</p>
+ <h4>Cover rate and profit answer different questions</h4>
+ <p>At a hypothetical price of −150 the break-even rate is 60%. At −200 it is 66.7%. A 64.3% cover rate would clear only the first threshold. Without individual game prices, this table cannot establish a profit.</p>
+ <p><a href="ev-calculator.html">Test your own price</a> · <a href="nhl-home-away-splits.html">Current venue standings</a> · <a href="nhl-home-away-records.html">Market returns by venue</a></p>
  </div>
 
  <!-- Hub Navigation Block -->

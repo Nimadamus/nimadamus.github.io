@@ -118,7 +118,7 @@
  @media (hover: hover) and (pointer: fine) { .dropdown:hover .dropdown-content { display: block; } }
  .dropdown.active .dropdown-content { display: block; animation: dropdownFade 0.3s ease; }
  .dropdown.active .dropbtn { color: var(--neon-gold); text-shadow: 0 0 15px var(--neon-gold), 0 2px 8px rgba(0, 0, 0, 0.8); }
- .betlegend-logo { position: fixed; top: 15px; left: 20px; z-index: 1001; font-family: 'Orbitron', sans-serif; font-size: 1.8rem; font-weight: 900; text-decoration: none; color: #fff; letter-spacing: 2px; text-shadow: 0 0 20px rgba(255,255,255,0.5); }
+ .betlegend-logo { display: block; width: fit-content; margin: 16px auto; position: relative; z-index: 1001; font-family: 'Orbitron', sans-serif; font-size: 1.8rem; font-weight: 900; text-decoration: none; color: #fff; letter-spacing: 2px; text-shadow: 0 0 20px rgba(255,255,255,0.5); }
  .betlegend-logo span { color: #00e0ff; text-shadow: 0 0 30px #00e0ff, 0 0 60px #00e0ff; }
 
  .section-title { font-size: 24px; text-align: center; margin: 40px 0 20px 0; color: var(--glow-color); text-shadow: 0 0 10px var(--glow-color); }
@@ -250,15 +250,80 @@
 
  <div class="data-note">
  <h3>Data Sources</h3>
- <p>Home and away records sourced from ESPN NHL Standings and the official NHL API (api-web.nhle.com). Records reflect the 2026-27 regular season as of December 12, 2026. Win percentage is calculated as W / GP. Points percentage is calculated as (W&times;2 + OTL) / (GP&times;2), reflecting points earned relative to maximum possible.</p>
+ <p>Home and away records come from the <a href="https://www.nhl.com/standings/">NHL standings</a> via the official NHL API. Records reflect the 2026-27 regular season as of December 12, 2026. Win percentage is calculated as W / GP. Points percentage is calculated as (W&times;2 + OTL) / (GP&times;2), reflecting points earned relative to maximum possible.</p>
  <p style="margin-top: 10px; font-size: 13px; color: #777;">Last updated: December 12, 2026. Statistics reflect the 2026-27 NHL regular season.</p>
  </div>
 
  <!-- Eastern Conference -->
+ <section id="venue-compare" aria-labelledby="compare-title">
+ <h2 id="compare-title" class="section-title">Compare two teams by venue</h2>
+ <p>Pick a home team and a visitor. Compare the home record of the first team with the road record of the second. These are separate schedules, not a head-to-head prediction.</p>
+ <div id="venue-controls" hidden>
+   <label>Home team<select id="venue-home"></select></label>
+   <button type="button" id="swap-venues">Swap venues</button>
+   <label>Road team<select id="venue-road"></select></label>
+ </div>
+ <div id="venue-result" role="status" aria-live="polite"></div>
+ <p>Records show wins, regulation losses and overtime or shootout losses. An overtime loss earns a standings point but counts as a loss on a standard full-game moneyline. <a href="nhl-home-away-records.html">Review market returns</a> or <a href="nhl-team-trends.html">see the archived puck line sample</a>.</p>
+ </section>
+ <style>
+ #venue-compare{margin:26px 0;padding:clamp(14px,3vw,28px);border:1px solid #6a5632;border-radius:14px;background:#14171c;color:#ebe8df;line-height:1.6}
+ #venue-compare h2{margin-top:0}
+ #venue-compare a{color:#ffd47e;text-decoration:underline}
+ #venue-controls:not([hidden]),#venue-result{display:flex;flex-wrap:wrap;align-items:end;gap:14px;margin:18px 0}
+ #venue-controls label,#venue-result article{flex:1 1 210px;min-width:0}
+ #venue-controls select,#venue-controls button{display:block;box-sizing:border-box;max-width:100%;width:100%;font-size:16px;border-radius:7px;padding:10px;border:1px solid #827459;background:#202732;color:white;min-height:46px}
+ #venue-controls button{width:auto;background:#ffd47e;color:#14171c;cursor:pointer}
+ #venue-result article{padding:16px;background:#202732;border-radius:8px}
+ #venue-result strong{display:block;font-size:24px;color:#ffd47e}
+ #venue-result p{width:100%}
+ </style>
+ <script>
+ document.addEventListener('DOMContentLoaded', () => {
+   const teams = Array.from(document.querySelectorAll('.table-container tbody tr'), row =>
+     Array.from(row.cells, cell => cell.textContent.trim())).filter(cells => cells.length === 8)
+     .sort((a,b) => a[0].localeCompare(b[0]));
+   if (teams.length !== 32) return;
+   const home = document.getElementById('venue-home');
+   const road = document.getElementById('venue-road');
+   const result = document.getElementById('venue-result');
+   for (const select of [home,road]) {
+     teams.forEach((t,i) => select.add(new Option(t[0],String(i))));
+     select.addEventListener('change', render);
+   }
+   function card(team,index,label) {
+     const [wins,losses,ot] = team[index].split('-').map(Number);
+     const games = wins+losses+ot;
+     const box = document.createElement('article');
+     const rate = document.createElement('strong');
+     rate.textContent = games ? team[index+1] + ' wins' : 'No games';
+     box.append(team[0] + ' · ' + label, rate, team[index] + ' in ' + games + ' games');
+     result.append(box);
+     return games ? wins/games : null;
+   }
+   function render() {
+     result.replaceChildren();
+     const a = card(teams[home.selectedIndex],2,'home');
+     const b = card(teams[road.selectedIndex],5,'road');
+     if (a === null || b === null) return;
+     const note = document.createElement('p');
+     note.textContent = 'Home win rate minus road win rate = ' + (a>b?'+':'') + ((a-b)*100).toFixed(1) + ' percentage points, using unrounded records.';
+     result.append(note);
+   }
+   road.selectedIndex = 1;
+   document.getElementById('swap-venues').addEventListener('click', () => {
+     [home.value,road.value] = [road.value,home.value];
+     render();
+   });
+   document.getElementById('venue-controls').hidden = false;
+   render();
+ });
+ </script>
+
  <h2 class="section-title">Eastern Conference</h2>
 
  <div class="division-label">Atlantic Division</div>
- <div class="table-container">
+ <div class="table-container" tabindex="0" role="region" aria-label="Scrollable division standings">
  <table>
  <thead>
  <tr><th>Team</th><th>Overall</th><th>Home</th><th>Home W%</th><th>Home Pts%</th><th>Away</th><th>Away W%</th><th>Away Pts%</th></tr>
@@ -277,7 +342,7 @@
  </div>
 
  <div class="division-label">Metropolitan Division</div>
- <div class="table-container">
+ <div class="table-container" tabindex="0" role="region" aria-label="Scrollable division standings">
  <table>
  <thead>
  <tr><th>Team</th><th>Overall</th><th>Home</th><th>Home W%</th><th>Home Pts%</th><th>Away</th><th>Away W%</th><th>Away Pts%</th></tr>
@@ -285,9 +350,9 @@
  <tbody>
  <tr><td>Carolina Hurricanes</td><td>24-4-3</td><td class="high-green">12-2-2</td><td class="high-green">75.0%</td><td class="high-green">81.2%</td><td class="high-green">12-2-1</td><td class="high-green">80.0%</td><td>83.3%</td></tr>
  <tr><td>New Jersey Devils</td><td>25-8-0</td><td class="high-green">14-3-0</td><td class="high-green">82.4%</td><td class="high-green">82.4%</td><td class="high-green">11-5-0</td><td class="high-green">68.8%</td><td>68.8%</td></tr>
- <tr><td>NY Islanders Islanders</td><td>14-11-7</td><td>6-8-3</td><td>35.3%</td><td>44.1%</td><td>8-3-4</td><td>53.3%</td><td>66.7%</td></tr>
+ <tr><td>New York Islanders</td><td>14-11-7</td><td>6-8-3</td><td>35.3%</td><td>44.1%</td><td>8-3-4</td><td>53.3%</td><td>66.7%</td></tr>
  <tr><td>Washington Capitals</td><td>17-13-0</td><td>9-7-0</td><td>56.2%</td><td>56.2%</td><td>8-6-0</td><td>57.1%</td><td>57.1%</td></tr>
- <tr><td>NY Rangers Rangers</td><td>16-14-2</td><td class="high-green">11-5-1</td><td class="high-green">64.7%</td><td>67.6%</td><td class="low-red">5-9-1</td><td class="low-red">33.3%</td><td>36.7%</td></tr>
+ <tr><td>New York Rangers</td><td>16-14-2</td><td class="high-green">11-5-1</td><td class="high-green">64.7%</td><td>67.6%</td><td class="low-red">5-9-1</td><td class="low-red">33.3%</td><td>36.7%</td></tr>
  <tr><td>Columbus Blue Jackets</td><td>14-15-1</td><td>7-8-1</td><td>43.8%</td><td>46.9%</td><td>7-7-0</td><td>50.0%</td><td>50.0%</td></tr>
  <tr><td>Pittsburgh Penguins</td><td>13-18-2</td><td>7-8-1</td><td>43.8%</td><td>46.9%</td><td class="low-red">6-10-1</td><td class="low-red">35.3%</td><td>38.2%</td></tr>
  <tr><td>Philadelphia Flyers</td><td>11-17-6</td><td>6-7-3</td><td>37.5%</td><td>46.9%</td><td class="low-red">5-10-3</td><td class="low-red">27.8%</td><td>36.1%</td></tr>
@@ -299,7 +364,7 @@
  <h2 class="section-title">Western Conference</h2>
 
  <div class="division-label">Central Division</div>
- <div class="table-container">
+ <div class="table-container" tabindex="0" role="region" aria-label="Scrollable division standings">
  <table>
  <thead>
  <tr><th>Team</th><th>Overall</th><th>Home</th><th>Home W%</th><th>Home Pts%</th><th>Away</th><th>Away W%</th><th>Away Pts%</th></tr>
@@ -318,7 +383,7 @@
  </div>
 
  <div class="division-label">Pacific Division</div>
- <div class="table-container">
+ <div class="table-container" tabindex="0" role="region" aria-label="Scrollable division standings">
  <table>
  <thead>
  <tr><th>Team</th><th>Overall</th><th>Home</th><th>Home W%</th><th>Home Pts%</th><th>Away</th><th>Away W%</th><th>Away Pts%</th></tr>
@@ -336,33 +401,12 @@
  </table>
  </div>
 
- <!-- Observations -->
- <h2 class="section-title">Observations</h2>
-
- <div class="observation">
- <h4>Colorado Home Dominance</h4>
- <p>Colorado's 23-6-5 home record represents a 67.6% win rate and 75.0% points percentage on home ice, both league highs. Their six home regulation losses are among the fewest in the NHL.</p>
- </div>
-
- <div class="observation">
- <h4>Rangers Home/Road Disparity</h4>
- <p>The New York Rangers have the largest venue-based split in the league. Their 9-17-7 home record (27.3% win rate) contrasts sharply with a 19-16-2 road record (51.4% win rate). No other team shows a home win rate more than 24 percentage points below their road win rate.</p>
- </div>
-
- <div class="observation">
- <h4>Dallas Road Strength</h4>
- <p>Dallas's 21-7-7 away record produces one of the highest road win percentages in the NHL at 60.0%. Their 70.0% road points percentage also ranks among the best. Combined with a strong home record (22-9-4), the Stars are one of the league's most consistent teams regardless of venue. Their <a href="nhl-team-trends.html" style="color:#FFD700;text-decoration:none;border-bottom:1px solid rgba(255,215,0,0.3);">puck line ATS record</a> shows whether that consistency translates to covering the spread.</p>
- </div>
-
- <div class="observation">
- <h4>Vancouver Home Struggles</h4>
- <p>Vancouver's 8-23-5 home record (22.2% win rate) is the worst home mark in the league. Their 29.2% home points percentage sits at the bottom of the NHL. They have posted a better record on the road (13-17-3) than at Rogers Arena.</p>
- </div>
-
- <div class="observation">
- <h4>Worst Road Records</h4>
- <p>Calgary (10-22-3, 28.6% win rate) and Winnipeg (12-16-6, 35.3% win rate) own two of the worst road records in the NHL. Both teams show significantly stronger performance on home ice.</p>
- </div>
+ <h2 class="section-title">Where win rates differ most</h2>
+ <!-- VENUE-NOTES -->
+<div class="observation"><h4>Largest home minus road difference · St. Louis Blues</h4><p>Home wins 12 of 18 (66.7%). Road wins 5 of 15 (33.3%). The gap is +33.3 percentage points.</p></div>
+<div class="observation"><h4>Smallest home minus road difference · Montréal Canadiens</h4><p>Home wins 6 of 18 (33.3%). Road wins 10 of 16 (62.5%). The gap is -29.2 percentage points.</p></div>
+<!-- END-VENUE-NOTES -->
+ <p>These differences use the unrounded win rates. A short road trip can move the percentage much more than a full season of games. Opponent strength, rest and market prices are not adjusted here.</p>
 
  <!-- Hub Navigation Block -->
  <h2 class="section-title" style="font-size:18px;">Related NHL Data</h2>
