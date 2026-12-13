@@ -4,7 +4,7 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Line Shopping Tool | Live Odds Comparison Across Sportsbooks</title>
-<meta name="description" content="Free line shopping tool for sports bettors. Compare live odds from DraftKings, FanDuel, BetMGM, Pinnacle, Bovada and 10+ books. Best NFL, NBA, MLB, NHL lines."/>
+<meta name="description" content="Compare moneylines, spreads and totals by team and point value at participating sportsbooks. See which books quote the same line and compare prices."/>
 <meta name="keywords" content="live betting odds, odds comparison, line shopping, sports betting odds, NFL odds, NBA odds, MLB odds, NHL odds, NCAAB odds, NCAAF odds, best betting lines, sportsbook comparison, DraftKings odds, FanDuel odds, Pinnacle odds"/>
 <meta name="robots" content="index, follow"/>
 <link rel="canonical" href="https://www.betlegendpicks.com/live-odds.html"/>
@@ -517,6 +517,16 @@ body {
 }
 </script>
 <link rel="stylesheet" href="/site-navbar.css">
+<style>
+.line-guide{max-width:820px;margin:24px auto;padding:20px;line-height:1.65;color:#ebe6df}
+.line-guide h2,.line-heading,.line-guide a{color:#f4cb78}
+.line-heading{font-size:16px;margin:18px 0 6px}
+.odds-grid>*{min-width:0}
+.odds-row{gap:8px;flex-wrap:wrap}
+.odds-row .book-name,.team{overflow-wrap:anywhere}
+.odds-row .best-badge{display:inline-block}
+@media(max-width:660px){.game-card .odds-grid{grid-template-columns:minmax(0,1fr)}}
+</style>
 </head>
 <body>
 <script src="/scripts/site-navbar.js" defer></script>
@@ -550,23 +560,23 @@ body {
 
 <div class="header">
  <h1>LIVE ODDS LINE SHOPPING</h1>
- <p class="tagline">Compare Lines Across Every Major Sportsbook</p>
+ <p class="tagline">Compare prices for the same line</p>
 </div>
 
 <div style="max-width: 900px; margin: 20px auto 10px; padding: 0 20px; color: #ccc; font-size: 16px; line-height: 1.8; text-align: center;">
-<p>Compare real-time odds from every major sportsbook in one place. This tool pulls live spreads, moneylines, and totals from DraftKings, FanDuel, BetMGM, Pinnacle, Bovada, and more, highlighting the best available price on every outcome. <a href="line-shopping-guide.html" style="color: #00e0ff; text-decoration: none; border-bottom: 1px solid rgba(0,224,255,0.3);">Learn why line shopping matters</a>.</p>
+<p>A gold badge marks the best price among at least two books quoting the same side and point value. Ties share the badge. Availability varies by market. <a href="line-shopping-guide.html" style="color: #00e0ff; text-decoration: none; border-bottom: 1px solid rgba(0,224,255,0.3);">Learn why line shopping matters</a>.</p>
 </div>
 
 <div class="controls">
- <button class="sport-btn" onclick="changeSport('americanfootball_nfl')">NFL</button>
- <button class="sport-btn active" onclick="changeSport('basketball_nba')">NBA</button>
- <button class="sport-btn" onclick="changeSport('icehockey_nhl')">NHL</button>
- <button class="sport-btn" onclick="changeSport('baseball_mlb')">MLB</button>
- <button class="sport-btn" onclick="changeSport('americanfootball_ncaaf')">NCAAF</button>
- <button class="sport-btn" onclick="changeSport('basketball_ncaab')">NCAAB</button>
+ <button class="sport-btn" onclick="changeSport('americanfootball_nfl',this)">NFL</button>
+ <button class="sport-btn active" onclick="changeSport('basketball_nba',this)">NBA</button>
+ <button class="sport-btn" onclick="changeSport('icehockey_nhl',this)">NHL</button>
+ <button class="sport-btn" onclick="changeSport('baseball_mlb',this)">MLB</button>
+ <button class="sport-btn" onclick="changeSport('americanfootball_ncaaf',this)">NCAAF</button>
+ <button class="sport-btn" onclick="changeSport('basketball_ncaab',this)">NCAAB</button>
 </div>
 
-<div id="loading" class="loading">
+<div id="loading" role="status" aria-live="polite" class="loading">
  <p>⏳ Loading live odds...</p>
 </div>
 
@@ -574,6 +584,12 @@ body {
 </div>
 
 <div class="last-update" id="last-update"></div>
+<div class="line-guide">
+ <h2>Why half a point matters</h2>
+ <p>If a team wins by three, −2.5 wins and −3.5 loses. Even at the same price, those are different bets. For a total of 47, over 46.5 wins and over 47.5 loses.</p>
+ <p><a href="ev-calculator.html">Check break-even probability</a> · <a href="handicapping-hub.html">Check game context</a></p>
+ <p>Times use your local time zone. A refresh tells you when this page received the feed. Quotes may be older. Confirm the line and settlement rules with the book.</p>
+</div>
 
 <div style="text-align: center; margin-top: 40px;">
  <a href="index.html" style="color: var(--accent); text-decoration: none; font-weight: 700; font-size: 16px;">Back to Home</a>
@@ -589,23 +605,24 @@ let currentSport = 'basketball_nba';
 // US region returns: DraftKings, FanDuel, BetMGM, BetRivers, Bovada, BetOnline, etc.
 // EU region adds: Pinnacle (sharpest lines in the world)
 
-async function fetchOdds(sport) {
- try {
+async function fetchOdds(sport, signal) {
  const response = await fetch(
- `${API_BASE_URL}/sports/${sport}/odds/?apiKey=${API_KEY}&regions=us,us2,eu&markets=h2h,spreads,totals&oddsFormat=american`
+ `${API_BASE_URL}/sports/${sport}/odds/?apiKey=${API_KEY}&regions=us,us2,eu&markets=h2h,spreads,totals&oddsFormat=american`, {signal}
  );
 
  if (!response.ok) {
  throw new Error(`API Error: ${response.status} ${response.statusText}`);
  }
 
- const data = await response.json();
- return data;
- } catch (error) {
- console.error('Error fetching odds:', error);
- document.getElementById('loading').innerHTML = '<div class="no-games">Unable to load odds. Please try again in a moment.</div>';
- return [];
- }
+ const games = await response.json();
+ if (!Array.isArray(games)) throw new Error('Invalid odds feed');
+ return games;
+}
+
+function escapeLabel(text) {
+ const span = document.createElement('span');
+ span.textContent = String(text);
+ return span.innerHTML;
 }
 
 function formatBookmakerName(key) {
@@ -643,25 +660,44 @@ function formatOdds(odds) {
  return odds > 0 ? `+${odds}` : odds;
 }
 
-function findBestOdds(outcomes, teamName) {
- if (!outcomes || outcomes.length === 0) return null;
-
- const teamOutcomes = outcomes.filter(o => o.name === teamName);
- if (teamOutcomes.length === 0) return null;
-
- let best = teamOutcomes[0];
- for (const outcome of teamOutcomes) {
- if (outcome.price > best.price) {
- best = outcome;
+function marketRows(books, type, sides) {
+ const groups = new Map();
+ const updates = new Map();
+ for (const book of books) {
+   const market = book.markets?.find(m => m.key === type);
+   if (!book.key || !market) continue;
+   const stamp = Date.parse(market.last_update || book.last_update);
+   updates.set(book.key, Number.isFinite(stamp) ? new Date(stamp).toLocaleString() : 'Unknown');
+   for (const outcome of market.outcomes || []) {
+     if (!sides.includes(outcome.name) || !Number.isSafeInteger(outcome.price) || Math.abs(outcome.price) < 100) continue;
+     const point = type === 'h2h' ? null : outcome.point;
+     if (type !== 'h2h' && !Number.isFinite(point)) continue;
+     const key = JSON.stringify([outcome.name,point]);
+     if (!groups.has(key)) groups.set(key,{name:outcome.name,point,quotes:new Map()});
+     groups.get(key).quotes.set(book.key, outcome.price);
+   }
  }
- }
- return best;
+ const ordered = [...groups.values()].sort((a,b) => sides.indexOf(a.name)-sides.indexOf(b.name) || a.point-b.point);
+ return ordered.map(({name,point,quotes}) => {
+   const line = point === null ? '' : ' ' + (type === 'spreads' && point > 0 ? '+' : '') + point;
+   const offers = [...quotes].sort((a,b) => b[1]-a[1]);
+   const rows = offers.map(([book,price]) => {
+     const best = offers.length > 1 && price === offers[0][1];
+     return '<div class="odds-row' + (best ? ' best' : '') + '">' +
+       '<span><span class="book-name">' + escapeLabel(formatBookmakerName(book)) + '</span>' +
+       '<small style="display:block;color:var(--muted)">Feed update · ' + escapeLabel(updates.get(book)) + '</small></span>' +
+       '<span><span class="odds-value ' + (price>0?'positive':'negative') + '">' + formatOdds(price) +
+       '</span>' + (best ? ' <span class="best-badge">BEST</span>' : '') + '</span></div>';
+   });
+   return '<h3 class="line-heading">' + escapeLabel(name) + line + '</h3>' + rows.join('');
+ }).join('');
 }
 
 function renderOdds(games) {
  const container = document.getElementById('games-container');
  const loading = document.getElementById('loading');
 
+ if (games) games = games.filter(g => g && g.home_team && g.away_team && Number.isFinite(Date.parse(g.commence_time)));
  if (!games || games.length === 0) {
  loading.innerHTML = '<div class="no-games">No upcoming games available for this sport.</div>';
  loading.style.display = 'block';
@@ -692,71 +728,21 @@ function renderOdds(games) {
  };
 
  for (const marketType of markets) {
- const bookmakerOdds = game.bookmakers
- .filter(b => b.markets.some(m => m.key === marketType))
- .map(b => ({
- key: b.key,
- market: b.markets.find(m => m.key === marketType)
- }));
-
- if (bookmakerOdds.length === 0) continue;
-
- let marketHTML = `<div class="market-section"><div class="market-title">${marketTitles[marketType]}</div>`;
-
- // Find best odds for each team
- const allOutcomes = bookmakerOdds.flatMap(b =>
- b.market.outcomes.map(o => ({...o, bookmaker: b.key}))
- );
-
- const teams = marketType === 'totals' ? ['Over', 'Under'] : [awayTeam, homeTeam];
-
- for (const team of teams) {
- const bestOdd = findBestOdds(allOutcomes, team);
-
- for (const bookmaker of bookmakerOdds) {
- const outcome = bookmaker.market.outcomes.find(o => o.name === team);
- if (!outcome) continue;
-
- const isBest = bestOdd && outcome.price === bestOdd.price && bookmaker.key === bestOdd.bookmaker;
-
- let displayValue = '';
- if (marketType === 'spreads') {
- displayValue = `${outcome.point > 0 ? '+' : ''}${outcome.point} (${formatOdds(outcome.price)})`;
- } else {
- displayValue = formatOdds(outcome.price);
- if (marketType === 'totals' && outcome.point) {
- displayValue = `${outcome.name} ${outcome.point} (${displayValue})`;
+ const sides = marketType === 'totals' ? ['Over','Under'] : [awayTeam,homeTeam];
+ const rows = marketRows(game.bookmakers || [], marketType, sides);
+ if (rows) oddsHTML += '<div class="market-section"><div class="market-title">' +
+   marketTitles[marketType] + '</div>' + rows + '</div>';
  }
- }
-
- marketHTML += `
- <div class="odds-row ${isBest ? 'best' : ''}">
- <span class="book-name">${formatBookmakerName(bookmaker.key)}</span>
- <span>
- <span class="odds-value ${outcome.price > 0 ? 'positive' : 'negative'}">${displayValue}</span>
- ${isBest ? '<span class="best-badge">BEST</span>' : ''}
- </span>
- </div>
- `;
- }
-
- if (marketType !== 'totals') {
- marketHTML += '<div style="height: 10px;"></div>';
- }
- }
-
- marketHTML += '</div>';
- oddsHTML += marketHTML;
- }
+ if (!oddsHTML) oddsHTML = '<p>No prices available for this matchup.</p>';
 
  const sportEmoji = {'americanfootball_nfl':'🏈','americanfootball_ncaaf':'🏈','basketball_nba':'🏀','basketball_ncaab':'🏀','icehockey_nhl':'🏒','baseball_mlb':'⚾'}[currentSport]||'🏆';
 
  gameCard.innerHTML = `
  <div class="game-header">
  <div class="teams">
- <div class="team">${sportEmoji} ${awayTeam}</div>
+ <div class="team">${sportEmoji} ${escapeLabel(awayTeam)}</div>
  <div class="team" style="color: var(--gold);">@</div>
- <div class="team">${sportEmoji} ${homeTeam}</div>
+ <div class="team">${sportEmoji} ${escapeLabel(homeTeam)}</div>
  </div>
  <div class="game-time">
  <div style="font-size: 16px; font-weight: 700; color: var(--accent);">${gameTime}</div>
@@ -770,36 +756,54 @@ function renderOdds(games) {
 
  // Update last refresh time
  document.getElementById('last-update').textContent =
- `Last updated: ${new Date().toLocaleString()} • Auto-refresh every 60 seconds`;
+ `Feed received ${new Date().toLocaleString()} • Refreshes every minute while visible`;
 }
 
+let pendingOdds;
 async function loadOdds() {
- const games = await fetchOdds(currentSport);
- renderOdds(games);
+ const recent = new AbortController();
+ if (pendingOdds) pendingOdds.abort();
+ pendingOdds = recent;
+ const timer = setTimeout(() => recent.abort(), 15000);
+ const status = document.getElementById('loading');
+ const stamp = document.getElementById('last-update');
+ try {
+   const games = await fetchOdds(currentSport, recent.signal);
+   if (pendingOdds !== recent) return;
+   if (!games.length) stamp.textContent = '';
+   renderOdds(games);
+ } catch {
+   if (pendingOdds !== recent) return;
+   document.getElementById('games-container').style.display = 'none';
+   stamp.textContent = '';
+   status.style.display = 'block';
+   status.textContent = 'Odds are temporarily unavailable. The board retries every minute while visible.';
+ } finally {
+   clearTimeout(timer);
+   if (pendingOdds === recent) pendingOdds = null;
+ }
 }
-
-function changeSport(sport) {
+function changeSport(sport, selected) {
+ if (sport === currentSport) return;
  currentSport = sport;
-
- // Update active button
  document.querySelectorAll('.sport-btn').forEach(btn => {
- btn.classList.remove('active');
+   btn.classList.toggle('active',btn === selected);
+   btn.setAttribute('aria-pressed',String(btn === selected));
  });
- event.target.classList.add('active');
-
- // Show loading and fetch new odds
- document.getElementById('loading').style.display = 'block';
+ const status = document.getElementById('loading');
+ status.textContent = 'Loading odds…';
+ status.style.display = 'block';
  document.getElementById('games-container').style.display = 'none';
+ document.getElementById('last-update').textContent = '';
  loadOdds();
 }
-
-// Initial load
+document.querySelectorAll('.sport-btn').forEach(btn =>
+ btn.setAttribute('aria-pressed', String(btn.classList.contains('active'))));
 loadOdds();
+setInterval(() => {
+ if (!document.hidden && !pendingOdds) loadOdds();
+}, 60000);
 
-// Auto-refresh every 60 seconds
-setInterval(loadOdds, 60000);
-
-// Mobile dropdown menu functionality
 document.addEventListener('DOMContentLoaded', function() {
  const dropdowns = document.querySelectorAll('.dropdown');
  dropdowns.forEach(dropdown => {
