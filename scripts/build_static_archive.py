@@ -107,7 +107,7 @@ def disk_scan(pages):
 
 ARCHIVE_CONTROLS = """<p class="intro">Search historical write-ups, game previews and matchup records. Dates on rolling research pages reflect updates. For old lines and injury reports, browse <a class="home" href="handicapping-hub-archive.html">daily boards</a>. For grades, check <a class="home" href="records.html">results by sport</a>.</p>
 <form id="archive-filters" hidden>
- <label>Find a team or matchup<input type="search" id="find-game" placeholder="e.g. Rangers" maxlength="100"></label>
+ <label>Find a team or matchup<input type="search" aria-describedby="found-games" id="find-game" placeholder="e.g. Rangers" enterkeyhint="search" maxlength="100"></label>
  <label>Section<select id="find-sport"><option value="">All sections</option></select></label>
  <label>Month<select id="find-month"><option value="">Any month</option></select></label>
  <button type="reset">Clear</button>
@@ -119,6 +119,7 @@ ARCHIVE_CSS = """#denver-game-five summary{cursor:pointer;color:#ffcf74}
 #archive-filters label{flex:1 1 155px;color:#e6dccb;font-size:14px}
 #archive-filters label:first-child{flex-grow:2}
 #archive-filters :is(input,select,button){display:block;width:100%;box-sizing:border-box;margin-top:5px;min-height:46px;border:1px solid #786447;background:#171a20;color:#fff;padding:8px;border-radius:6px;font-size:16px}
+.ca-list a:focus-visible,#archive-filters :focus-visible{outline:3px solid #ffe29a;outline-offset:2px}
 #archive-filters button{width:auto;padding:8px 20px;background:#e8b85c;color:#18130b;cursor:pointer}
 #found-games,.ca-count,.ca-list .ca-date{color:#cfbfaa}
 .ca-list a{overflow-wrap:anywhere}
@@ -138,7 +139,9 @@ ARCHIVE_SCRIPT = r"""<script>
    const rows = Array.from(list.children, item => {
      const date = item.querySelector('.ca-date').textContent.slice(0,7);
      if (/^\d{4}-\d{2}$/.test(date)) months.add(date);
-     return {item, date, text:normalize(item.querySelector('summary, a').textContent)};
+     const label = item.querySelector('summary, a').textContent;
+     const slug = (item.querySelector('a')?.getAttribute('href') || '').split(/[?#]/)[0].split('/').pop().replace(/\.html$/i,'').replace(/[-_]+/g,' ');
+     return {item, date, text:normalize(label+' '+slug)};
    });
    return {heading, name, list, rows};
  });
@@ -160,12 +163,34 @@ ARCHIVE_SCRIPT = r"""<script>
    }
    document.getElementById('found-games').textContent = total ? total.toLocaleString() + (total === 1 ? ' article' : ' articles') : 'No articles match. Clear a filter or try another team.';
  }
- form.addEventListener('input', filter);
- form.addEventListener('submit', event => event.preventDefault());
- form.addEventListener('reset', () => setTimeout(filter, 0));
- window.addEventListener('pageshow', filter);
+ // Keep search terms in this history entry, outside URLs, logs and referrers.
+ function remember() {
+   filter();
+   try {
+     history.replaceState({...history.state,archive:[query.value,sport.value,month.value]},'');
+   } catch (_) { /* Restricted history must not disable filtering. */ }
+ }
+ function restore() {
+   const saved = history.state?.archive;
+   if (Array.isArray(saved)) {
+     query.value = String(saved[0] || '').slice(0,100);
+     for (const [node,value] of [[sport,saved[1]],[month,saved[2]]])
+       node.value = [...node.options].some(o => o.value === value) ? value : '';
+   }
+   filter();
+ }
+ form.addEventListener('input', remember);
+ form.addEventListener('submit', event => {
+   event.preventDefault();
+   remember();
+   const first = document.querySelector('.ca-list:not([hidden]) li:not([hidden]) :is(summary,a)');
+   if (first) first.focus();
+   else query.focus();
+ });
+ form.addEventListener('reset', () => setTimeout(() => {remember();query.focus();}, 0));
+ window.addEventListener('pageshow', restore);
  form.hidden = false;
- filter();
+ restore();
 })();
 </script>"""
 
@@ -189,6 +214,48 @@ def archive_row(pg, meta):
         return "    " + DENVER_NOTE
     return (f'    <li><a href="{esc(pg)}">{esc(meta.get("title") or pg)}</a>'
             f'<span class="ca-date">{esc(meta.get("date") or "")}</span></li>')
+
+
+def publish_archive(html, target):
+    """Never replace an existing archive with a partial render."""
+    import tempfile
+    from html.parser import HTMLParser
+
+    class Links(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.links = set()
+
+        def handle_starttag(self, tag, attrs):
+            if tag == "a":
+                href = dict(attrs).get("href", "")
+                if href:
+                    self.links.add(href)
+
+    def links(text):
+        parser = Links()
+        parser.feed(text)
+        parser.close()
+        return parser.links
+
+    if not all(token in html for token in ('class="ca-list"', 'id="archive-filters"', 'id="denver-game-five"', '</html>')):
+        raise ValueError("Incomplete archive render")
+    if os.path.isfile(target):
+        with open(target, encoding="utf-8") as previous:
+            missing = links(previous.read()) - links(html)
+        if missing:
+            raise ValueError(f"Review {len(missing)} missing archive links before replacing the previous edition: {sorted(missing)[:5]}")
+    staged = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", newline="\n", dir=os.path.dirname(target), delete=False) as tmp:
+            staged = tmp.name
+            tmp.write(html)
+            tmp.flush()
+            os.fsync(tmp.fileno())
+        os.replace(staged, target)
+    finally:
+        if staged and os.path.exists(staged):
+            os.unlink(staged)
 
 
 def main():
@@ -240,11 +307,15 @@ a.home{{color:#00e5ff;text-decoration:none;font-weight:700}}
 @media(max-width:680px){{.ca-list{{columns:1}}}}
 {ARCHIVE_CSS}
 </style>
+<meta property="og:title" content="BetLegend archive | Search historical picks and previews">
+<meta property="og:description" content="Find a matchup by team, sport and month, or browse earlier daily research boards.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:image" content="https://www.betlegendpicks.com/images/og/complete-archive.jpg">
 <meta name="twitter:image" content="https://www.betlegendpicks.com/images/og/complete-archive.jpg">
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" role="main">
 <p><a class="home" href="index.html">&larr; BetLegend home</a></p>
 <h1>Complete Pick &amp; Preview Archive</h1>
 {ARCHIVE_CONTROLS}
@@ -254,8 +325,7 @@ a.home{{color:#00e5ff;text-decoration:none;font-weight:700}}
 </body>
 </html>
 """
-    with open(OUT, "w", encoding="utf-8") as f:
-        f.write(html)
+    publish_archive(html, OUT)
     print(f"[build_static_archive] complete-archive.html written: {total} pages across {len([s for s in order if groups.get(s)])} sports")
     return 0
 
