@@ -17,7 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet"/>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
 <script src="records-engine.js"></script>
 <script src="records-color.js?v=20260429d"></script>
 <meta property="og:title" content="BetLegend Betting Results by Sport, Month and Bet Type">
@@ -614,6 +614,7 @@ tbody tr:hover {
 </div>
 </nav>
 
+<main aria-label="BetLegend betting results">
 <div class="header">
  <h1>BetLegend betting results</h1>
  <p class="tagline">Graded picks by sport, month and market</p>
@@ -1418,6 +1419,7 @@ tbody tr:hover {
 
 </div>
 
+</main>
 <script>
 // Per-column performance classes. Each metric is colored on its OWN value
 // so a profitable record (W > L) stays green even if units/ROI are negative.
@@ -1653,21 +1655,49 @@ function blCents(x) { const a = Math.round(Math.abs(x) * 100 + 1e-6) / 100; retu
 // approved row rulings; it stays only as a fallback if the JSON cannot load.
 async function fetchAllData() {
  try {
-  const res = await fetch('all-records.json?_=' + Date.now(), { cache: 'no-store' });
-  if (!res.ok) throw new Error('all-records.json ' + res.status);
-  const rows = await res.json();
+  const controller = new AbortController();
+  const timer = setTimeout(()=>controller.abort(),10000);
+  let rows;
+  try {
+   const res = await fetch('all-records.json?_=' + Date.now(), {cache:'no-store',signal:controller.signal});
+   if (!res.ok) throw Error('Record request failed');
+   rows = await res.json();
+  } finally { clearTimeout(timer); }
   if (!Array.isArray(rows) || !rows.length) throw new Error('all-records.json empty');
+  const savedCount = Number(document.getElementById('total-picks').textContent.replace(/,/g,''));
+  const dates = rows.map(r => {
+   const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(r.Date);
+   if (!m || !['W','L','P'].includes(r.Result) || !r.Picks) throw Error('Invalid graded row');
+   const d = new Date(Date.UTC(+m[3], +m[1]-1, +m[2]));
+   if (d.getUTCMonth() !== +m[1]-1 || d.getUTCDate() !== +m[2]) throw Error('Invalid grade date');
+   return d.getTime();
+  });
+  if (rows.length < savedCount) throw Error('Incomplete record response');
+  if (rows.length === savedCount && savedCount > 0) {
+   const counts = ['W','L','P'].map(result=>rows.filter(r=>r.Result===result).length).join('-');
+   if (counts!==document.getElementById('total-record').textContent.trim())
+    throw Error('Publication totals are out of sync');
+  }
+  const fmt = new Intl.DateTimeFormat('en-US',{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'});
+  const coverage = fmt.format(Math.min(...dates))+' – '+fmt.format(Math.max(...dates));
   allData = rows.map(r => ({ Date: r.Date, Pick: r.Picks, Line: r.Odds, Result: r.Result,
    // tracker rows carry the stake; sheet rows carry only P/L, which extractBetSize reverses into a stake
    Units: r.Units || r.ProfitLoss, fromPickTracker: !!r.Units,
    League: r.League, sport: r.Sport, unitPL: parseFloat(r.ProfitLoss) || 0, fromCanonical: true }));
-  document.getElementById('record-source').textContent = 'Published graded picks · Record shown as wins, losses and pushes.';
+  document.getElementById('record-source').textContent = 'Published graded picks · '+coverage+' · Wins, losses and pushes.';
   console.log(`Loaded the canonical record: ${allData.length} graded bets`);
   return;
  } catch (err) {
-  console.warn('Canonical record unavailable, merging the live sheets instead', err);
+  console.warn('Record refresh failed. Keeping the saved publication.', err);
+  const total = document.getElementById('total-picks').textContent.trim();
+  if (Number(total.replace(/,/g,''))>0 && document.querySelectorAll('tbody tr').length>0) {
+   document.getElementById('record-source').textContent='Refresh unavailable. Showing the saved all-time snapshot of '+total+' picks. Reload to retry.';
+   document.querySelectorAll('#last-updated,.year-filter-container,#year-heading,#loading-screen').forEach(el=>el.style.display='none');
+   document.getElementById('main-content').style.display='block';
+   return false;
+  }
  }
- document.getElementById('record-source').textContent = 'Published record unavailable. The backup sheet feed may be incomplete or differ from the reviewed totals.';
+ document.getElementById('record-source').textContent='Published snapshot unavailable. Backup sheet totals may be incomplete.';
  return fetchAllDataLive();
 }
 
@@ -2951,7 +2981,7 @@ function extractBetSize(row) {
 
 async function init() {
  try {
- await fetchAllData();
+ if (await fetchAllData() === false) return;
 
  // TRIAGE REPORT: DATA SOURCE AND COLUMN MAPPING
  console.log('╔══════════════════════════════════════════════════════════════════╗');
