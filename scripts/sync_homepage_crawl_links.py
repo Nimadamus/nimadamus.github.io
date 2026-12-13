@@ -275,7 +275,11 @@ def build_analysis_cards(items):
         tag = "red" if sport == "MLB" else ("blue" if sport in ("NBA", "NFL") else "")
         tag_attr = f' tag {tag}'.strip() if tag else "tag"
         img = ("" if "#" in e["page"] else og_image(e["page"])) or SPORT_FALLBACK_IMG.get(sport, "newlogo.png")
-        img, iw, ih = card_thumb(img)
+        if os.path.isfile(os.path.join(ROOT, "arena", "night.webp")):
+            img, iw, ih = (("arena/court.webp", 760, 428) if sport in ("NBA", "NCAAB")
+                           else ("arena/night.webp", 2172, 724))
+        else:
+            img, iw, ih = card_thumb(img)
         size_attr = f' width="{iw}" height="{ih}"' if iw and ih else ""
         title = e.get("title") or e["page"].replace(".html", "").replace("-", " ").title()
         blurb = title if len(title) < 120 else title[:117] + "..."

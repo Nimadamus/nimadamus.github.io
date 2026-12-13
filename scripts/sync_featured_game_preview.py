@@ -953,7 +953,20 @@ def featured_article_is_current():
     return bool(dates) and max(dates) >= today
 
 
-def sync_live_widget(index_content):
+def team_emblems(widget):
+    """Use the team abbreviations in the published odds, without remote images."""
+    teams = re.findall(r'class="fg-team-cell"[^>]*>.*?<span[^>]*>([^<]+)</span>', widget, re.S)
+    if len(teams) != 2:
+        raise ValueError("Expected two teams in the featured odds before publication")
+    from html import escape, unescape
+    labels = iter(teams * 2)
+    def emblem(match):
+        name = escape(unescape(next(labels).strip()))
+        return f'<b aria-hidden="true" class="fg-emblem">{name}</b>'
+    return re.sub(r'<img\b[^>]*>', emblem, widget)
+
+
+def sync_live_widget(index_content, *, verify=False):
     """Replace the widget with today's marquee game from the live ESPN slate."""
     import datetime as _dt
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -963,10 +976,10 @@ def sync_live_widget(index_content):
     if not game:
         # Not a failure: some days (All-Star breaks, late at night) have no game left to start.
         print("  No upcoming game found in the ESPN feeds; homepage widget left unchanged.")
-        return True
+        return not verify
     print(f"  No featured article for today; live marquee game: {key.upper()} "
           f"{game['away']['name']} @ {game['home']['name']} ({game['start'].isoformat()})")
-    new_preview = current_slate.featured_widget_html(key, game, now_pt)
+    new_preview = team_emblems(current_slate.featured_widget_html(key, game, now_pt))
     pattern = r'<!-- FEATURED-GAME-PREVIEW-START.*?<!-- FEATURED-GAME-PREVIEW-END -->'
     if not re.search(pattern, index_content, re.DOTALL):
         print("  ERROR: FEATURED-GAME-PREVIEW markers missing from index.html.")
@@ -976,6 +989,9 @@ def sync_live_widget(index_content):
     if strip(updated) == strip(index_content):
         print("  Already in sync - no changes needed.")
         return True
+    if verify:
+        print("  ERROR: published widget differs from the current live slate.")
+        return False
     with open(INDEX_PATH, 'w', encoding='utf-8') as f:
         f.write(updated)
     print("  SUCCESS: homepage Featured Game widget updated from the live slate.")
@@ -1052,7 +1068,7 @@ def sync_preview():
         return False
 
     # Generate new preview HTML
-    new_preview = generate_preview_html(data, page_filename)
+    new_preview = team_emblems(generate_preview_html(data, page_filename))
 
     # Replace between the stable markers when present. Older homepage builds
     # shipped the widget without these comments, so fall back to replacing the
@@ -1111,6 +1127,11 @@ def verify_sync():
     with open(INDEX_PATH, 'r', encoding='utf-8', errors='ignore') as f:
         index_content = f.read()
 
+    # Match the publisher's source selection. Compare the entire generated
+    # widget except for its refresh timestamp and never write in verify mode.
+    if not featured_article_is_current():
+        return sync_live_widget(index_content, verify=True)
+
     page_filename = get_current_featured_page(index_content)
     if not page_filename:
         print("  ERROR: No featured game link found")
@@ -1150,6 +1171,8 @@ def verify_sync():
 
     # Extract team logo IDs from the section (could be numeric for NCAA or abbreviations for pro)
     logos = re.findall(r'teamlogos/\w+/500/(\w+)\.png', section, re.IGNORECASE)
+    if not logos:
+        logos = re.findall(r'class="fg-emblem">([^<]+)</b>', section)
     if len(logos) < 2:
         print("  WARNING: Could not find team logos in preview section")
         return True
@@ -1213,6 +1236,8 @@ def verify_sync():
 
     # Extract team logo IDs from the section (could be numeric for NCAA or abbreviations for pro)
     logos = re.findall(r'teamlogos/\w+/500/(\w+)\.png', section, re.IGNORECASE)
+    if not logos:
+        logos = re.findall(r'class="fg-emblem">([^<]+)</b>', section)
     if len(logos) < 2:
         print("  WARNING: Could not find team logos in preview section")
         return True
