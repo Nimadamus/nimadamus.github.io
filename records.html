@@ -6,8 +6,8 @@
 <link rel="canonical" href="https://www.betlegendpicks.com/records.html"/>
  <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Our Betting Record: Every Pick We've Ever Made (Verified) | BetLegend</title>
-<meta name="description" content="Aggregating NFL, NBA, NHL, MLB, NCAAF, NCAAB, and Soccer data...">
+<title>BetLegend Betting Results by Sport, Month and Bet Type</title>
+<meta name="description" content="Review wins, losses, pushes, units and ROI for BetLegend picks. Compare results by sport, bet type and month, and see how win rate and returns differ.">
 <meta property="og:site_name" content="BetLegend Picks">
 <meta name="twitter:image" content="https://www.betlegendpicks.com/images/og/records.jpg">
  
@@ -20,14 +20,14 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="records-engine.js"></script>
 <script src="records-color.js?v=20260429d"></script>
-<meta property="og:title" content="BetLegend Performance Records Dashboard">
-<meta property="og:description" content="Live betting analytics with complete breakdowns by sport, bet type, month, and confidence level">
+<meta property="og:title" content="BetLegend Betting Results by Sport, Month and Bet Type">
+<meta property="og:description" content="Review wins, losses, pushes, units and ROI for BetLegend picks. Compare results by sport, bet type and month, and see how win rate and returns differ.">
 <meta property="og:url" content="https://www.betlegendpicks.com/records.html">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://www.betlegendpicks.com/images/og/records.jpg">
 <meta name="twitter:card" content="summary_large_image"/>
-<meta name="twitter:title" content="BetLegend Performance Records Dashboard"/>
-<meta name="twitter:description" content="Live betting analytics with complete breakdowns by sport, bet type, month, and confidence level"/>
+<meta name="twitter:title" content="BetLegend Betting Results by Sport, Month and Bet Type"/>
+<meta name="twitter:description" content="Review wins, losses, pushes, units and ROI for BetLegend picks. Compare results by sport, bet type and month, and see how win rate and returns differ."/>
 <style>
 :root {
  --primary: #0a0a0a;
@@ -546,13 +546,51 @@ tbody tr:hover {
 </script>
 
 <link rel="stylesheet" href="/mobile-optimize.css" media="screen">
+<style>
+.record-links{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:12px;margin:4px auto 16px}
+.record-links a{color:#ffcf74;background:#191e25;border:1px solid #535043;padding:12px 16px;min-height:44px;border-radius:8px;text-decoration:none;font:600 15px/1.4 Roboto,sans-serif}
+.record-links a:focus-visible,.record-links a:hover{outline:2px solid #ffcf74}
+.record-source{color:#c4cdd7;text-align:center;max-width:820px;margin:12px auto;padding:0 16px;line-height:1.55}
+#main-content h2[id]{scroll-margin-top:100px}
+#main-content .table-container{overflow-x:auto}
+@media(max-width:620px){#main-content h2{font-size:21px!important;overflow-wrap:anywhere}#main-content{padding-inline:12px}.header h1{overflow-wrap:anywhere}}
+</style>
+<style>
+.records-menu{display:none}
+@media(max-width:1350px){
+ body{padding-top:0!important}
+ body .nav-container{position:relative!important;top:0!important;padding:0!important}
+ .nav-container .nav-inner{display:flex!important;gap:12px!important;flex-flow:row wrap!important;justify-content:space-between!important;padding:12px 16px!important;align-items:center!important}
+ .nav-container .logo{position:static!important;margin:0!important;width:auto!important;flex:0 0 auto!important}
+ .nav-container .logo a{font-size:20px!important}
+ .ready .records-menu{display:block;min-height:44px;border:1px solid #776031;border-radius:6px;padding:0 16px;background:#181b21;color:#ffd470;font-size:16px}
+ .nav-container.ready:not(.expanded) .nav-links{display:none!important}
+ .nav-container .nav-links{display:block!important;width:100%;padding:0!important}
+ .nav-container .nav-links>a,.nav-container .dropbtn,.nav-container .dropdown{display:block!important;width:100%!important;text-align:left}
+ .nav-container .nav-links .dropdown{padding:0!important}
+ .nav-container .nav-links>a,.nav-container .dropbtn{padding:14px!important;font-size:14px!important}
+ .nav-container .dropdown-content{position:static!important;transform:none!important;width:100%!important;max-height:42vh;overflow:auto}
+ .header{padding:18px 12px!important;margin:0 auto!important}
+ .header h1{font-size:clamp(22px,6vw,33px)!important}
+ .header .tagline{font-size:13px!important;letter-spacing:1px!important}
+ .record-links{gap:6px;margin:4px auto;padding:8px}
+ .record-links a{padding:12px;font-size:14px}
+ .year-filter-container{flex-wrap:wrap;gap:8px;margin-bottom:20px}
+ .year-filter-btn{padding:10px 16px;min-height:44px}
+ .summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ .summary-grid .stat-card{padding:14px 5px!important;min-width:0}
+ .summary-grid .stat-value{font-size:clamp(17px,4.5vw,27px)!important;overflow-wrap:anywhere}
+ .summary-grid .stat-label{font-size:13px!important}
+}
+</style>
 </head>
 <body>
 
 <nav class="nav-container">
 <div class="nav-inner">
 <div class="logo"><a href="index.html">BET<span>LEGEND</span></a></div>
-<div class="nav-links">
+<button type="button" class="records-menu" aria-controls="records-navigation" aria-expanded="false">Menu</button>
+<div class="nav-links" id="records-navigation">
 <a href="index.html">Home</a>
 <div class="dropdown">
  <button class="dropbtn hub-btn">Handicapping Hub</button>
@@ -577,9 +615,44 @@ tbody tr:hover {
 </nav>
 
 <div class="header">
- <h1>🏆 COMPLETE PERFORMANCE DASHBOARD</h1>
- <p class="tagline">Live-Updating Verified Records & Analytics</p>
+ <h1>BetLegend betting results</h1>
+ <p class="tagline">Graded picks by sport, month and market</p>
 </div>
+
+<script>
+(() => {
+ const toggle = document.querySelector('.records-menu');
+ const nav = document.querySelector('.nav-container');
+ nav.classList.add('ready');
+ function open(value) {
+   toggle.setAttribute('aria-expanded', String(value));
+   nav.classList.toggle('expanded', value);
+   if (!value) nav.querySelectorAll('.dropdown.active').forEach(d => d.classList.remove('active'));
+ }
+ toggle.addEventListener('click', () => open(!nav.classList.contains('expanded')));
+ nav.addEventListener('keydown', e => {
+   if (e.key !== 'Escape') return;
+   const active = nav.querySelector('.dropdown.active');
+   if (active) {
+     active.classList.remove('active');
+     active.querySelector('button').focus();
+   } else if (nav.classList.contains('expanded')) {
+     open(false);
+     toggle.focus();
+   }
+ });
+ document.addEventListener('focusin', e => { if (!nav.contains(e.target)) open(false); });
+ document.addEventListener('click', e => { if (!nav.contains(e.target)) open(false); });
+})();
+</script>
+<nav class="record-links" aria-label="Explore the results">
+ <a href="#by-sport">Sport</a><a href="#by-market">Bet type</a><a href="#by-month">Month</a>
+ <a href="#record-method">Calculation notes</a><a href="complete-archive.html">Find a pick</a>
+ <a href="proofofpicks.html">Proof of picks</a>
+</nav>
+<noscript><style>#loading-screen,#last-updated,.year-filter-container,#year-heading{display:none!important}#main-content{display:block!important}</style>
+<p class="record-source">Showing the saved publication snapshot. Live refresh is off.</p></noscript>
+<p class="record-source" role="status" id="record-source"></p>
 
 <div id="loading-screen" class="loading">
  <p>📊 Loading all records from verified sources...</p>
@@ -588,55 +661,8 @@ tbody tr:hover {
 
 <div class="container" id="main-content" style="display: none;">
 
- <!-- SEO Content Section -->
- <div style="background: linear-gradient(135deg, rgba(26, 26, 26, 0.95) 0%, rgba(20, 20, 40, 0.95) 100%); border: 2px solid var(--accent); border-radius: 15px; padding: 30px; margin-bottom: 40px;">
- <h2 style="color: var(--gold); font-size: 28px; margin-bottom: 20px; font-family: 'Orbitron', sans-serif;">Understanding Our Confidence-Based Unit System</h2>
- <p style="font-size: 16px; line-height: 1.8; margin-bottom: 15px;">
- At BetLegend, every sports betting pick is assigned a confidence rating from <strong style="color: var(--accent);">1 to 6</strong>, which directly determines the recommended unit sizing for optimal bankroll management. This systematic approach to bet sizing ensures that our most confident plays receive appropriate stake allocation while managing risk across the entire portfolio.
- </p>
- <p style="font-size: 16px; line-height: 1.8; margin-bottom: 15px;">
- Our <strong style="color: var(--gold);">confidence scale breakdown</strong> works as follows: <strong>Confidence 1</strong> represents small plays at <strong>0.5 units</strong>, ideal for speculative opportunities or contrarian positions. <strong>Confidence 2</strong> indicates standard plays at <strong>1 unit</strong>, which form the foundation of our betting portfolio. <strong>Confidence 3</strong> signals above-average conviction at <strong>1.5 units</strong>, reserved for favorable matchups with clear statistical edges.
- </p>
- <p style="font-size: 16px; line-height: 1.8; margin-bottom: 15px;">
- Moving up the confidence ladder, <strong style="color: var(--green);">Confidence 4</strong> represents strong plays at <strong>2 units</strong>, typically backed by multiple converging factors such as injury reports, weather conditions, and historical matchup data. <strong style="color: var(--gold);">Confidence 5</strong> indicates premium plays at <strong>2.5 units</strong>, where extensive research and analysis reveal significant value discrepancies in the betting market.
- </p>
- <p style="font-size: 16px; line-height: 1.8; margin-bottom: 0;">
- Finally, <strong style="color: var(--red);">Confidence 6 plays are our MAX BET selections at 3 units</strong>, these represent the absolute highest conviction picks where we've identified exceptional value through comprehensive statistical modeling, situational analysis, and market inefficiencies. This tiered unit system allows bettors to scale their risk appropriately while maximizing returns on our most thoroughly researched picks across NFL, NBA, NHL, MLB, NCAAF, and Soccer betting markets.
- </p>
- </div>
-
- <!-- Internal Authority Links - ADDITIVE ONLY (Jan 12, 2026) -->
- <div style="background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(0, 224, 255, 0.2); border-radius: 12px; padding: 20px 25px; margin-bottom: 40px;">
- <div style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 15px;">
- <span style="color: var(--muted); font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">Quick Links:</span>
- <a href="blog.html" style="color: var(--accent); text-decoration: none; font-size: 14px; padding: 8px 16px; border: 1px solid rgba(0, 224, 255, 0.3); border-radius: 20px; transition: all 0.2s ease;">Today's Picks</a>
- <a href="kelly-criterion.html" style="color: var(--gold); text-decoration: none; font-size: 14px; padding: 8px 16px; border: 1px solid rgba(255, 215, 0, 0.3); border-radius: 20px; transition: all 0.2s ease;">Kelly Criterion Calculator</a>
- <a href="bankroll.html" style="color: var(--gold); text-decoration: none; font-size: 14px; padding: 8px 16px; border: 1px solid rgba(255, 215, 0, 0.3); border-radius: 20px; transition: all 0.2s ease;">Bankroll Management</a>
- <a href="betting-calculators.html" style="color: var(--accent); text-decoration: none; font-size: 14px; padding: 8px 16px; border: 1px solid rgba(0, 224, 255, 0.3); border-radius: 20px; transition: all 0.2s ease;">All Calculators</a>
- <a href="proofofpicks.html" style="color: var(--accent); text-decoration: none; font-size: 14px; padding: 8px 16px; border: 1px solid rgba(0, 224, 255, 0.3); border-radius: 20px; transition: all 0.2s ease;">Proof of Picks</a>
- </div>
- <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 15px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.1);">
- <span style="color: var(--muted); font-size: 13px;">Sport Records:</span>
- <a href="nfl-records.html" style="color: #ccc; text-decoration: none; font-size: 13px;">NFL</a>
- <span style="color: #444;">|</span>
- <a href="nba-records.html" style="color: #ccc; text-decoration: none; font-size: 13px;">NBA</a>
- <span style="color: #444;">|</span>
- <a href="nhl-records.html" style="color: #ccc; text-decoration: none; font-size: 13px;">NHL</a>
- <span style="color: #444;">|</span>
- <a href="mlb-records.html" style="color: #ccc; text-decoration: none; font-size: 13px;">MLB</a>
- <span style="color: #444;">|</span>
- <a href="ncaaf-records.html" style="color: #ccc; text-decoration: none; font-size: 13px;">NCAAF</a>
- <span style="color: #444;">|</span>
- <a href="ncaab-records.html" style="color: #ccc; text-decoration: none; font-size: 13px;">NCAAB</a>
- <span style="color: #444;">|</span>
- <a href="soccer-records.html" style="color: #ccc; text-decoration: none; font-size: 13px;">Soccer</a>
- <span style="color: #444;">|</span>
- <a href="player-props-records.html" style="color: #ccc; text-decoration: none; font-size: 13px;">Player Props</a>
- </div>
- </div>
-
  <!-- Year Filter Tabs -->
- <div style="text-align: center; margin-bottom: 15px;">
+ <div id="year-heading" style="text-align: center; margin-bottom: 15px;">
  <p style="color: var(--gold); font-size: 18px; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; margin: 0;">Filter Records By Year</p>
  </div>
  <div class="year-filter-container">
@@ -674,9 +700,9 @@ tbody tr:hover {
  <p class="records-scope-note" style="max-width:900px;margin:14px auto 0;color:#9bb3c9;font-size:14px;line-height:1.5;text-align:center">The overall record includes cross-sport parlays, single bets that combine two sports. Each sport's own records page counts only that sport's bets, so the sport pages add up to slightly less than the overall record. Every bet is graded at the price it was posted at.</p>
  <!-- Sport Breakdown -->
  <div class="section">
- <h2 class="section-title">📊 Breakdown by Sport</h2>
- <p style="color:#aaa;font-size:14px;margin-bottom:15px;font-family:'Roboto',sans-serif;">Your record is your edge. Feed these numbers into the <a href="bankroll-simulator.html" style="color:#00e0ff;text-decoration:none;border-bottom:1px solid rgba(0,224,255,0.3);">bankroll growth simulator</a> to see how they compound over a full season.</p>
- <div class="table-container">
+ <h2 id="by-sport" class="section-title">📊 Breakdown by Sport</h2>
+ <p style="color:#aaa;font-size:14px;margin-bottom:15px;font-family:'Roboto',sans-serif;">Compare win rate with net units. Test hypothetical outcomes in the <a href="bankroll-simulator.html" style="color:#00e0ff;text-decoration:none;border-bottom:1px solid rgba(0,224,255,0.3);">bankroll growth simulator</a> using a range of assumptions.</p>
+ <div class="table-container" tabindex="0">
  <table>
  <thead>
  <tr>
@@ -751,8 +777,8 @@ tbody tr:hover {
 
  <!-- Bet Type Breakdown -->
  <div class="section">
- <h2 class="section-title">🎯 Breakdown by Bet Type</h2>
- <div class="table-container">
+ <h2 id="by-market" class="section-title">🎯 Breakdown by Bet Type</h2>
+ <div class="table-container" tabindex="0">
  <table>
  <thead>
  <tr>
@@ -820,8 +846,8 @@ tbody tr:hover {
 
  <!-- Monthly Performance -->
  <div class="section">
- <h2 class="section-title">📅 Monthly Performance</h2>
- <div class="table-container">
+ <h2 id="by-month" class="section-title">📅 Monthly Performance</h2>
+ <div class="table-container" tabindex="0">
  <table>
  <thead>
  <tr>
@@ -981,7 +1007,7 @@ tbody tr:hover {
  <!-- Unit Sizing Breakdown -->
  <div class="section">
  <h2 class="section-title">💰 Unit Sizing & Confidence Levels</h2>
- <div class="table-container">
+ <div class="table-container" tabindex="0">
  <table>
  <thead>
  <tr>
@@ -1040,7 +1066,7 @@ tbody tr:hover {
  <strong>Teasers</strong> are a type of parlay bet that allows you to adjust the point spread or total in your favor across multiple games. In exchange for better lines, teasers pay out at lower odds than traditional parlays. Common teaser options include 6-point, 6.5-point, and 7-point teasers in football, and 4-point to 5-point teasers in basketball. This breakdown shows our performance on teaser bets compared to standard straight bets, helping you understand which betting style generates better returns.
  </p>
  </div>
- <div class="table-container">
+ <div class="table-container" tabindex="0">
  <table>
  <thead>
  <tr>
@@ -1094,7 +1120,7 @@ tbody tr:hover {
  <strong>Parlays</strong> combine multiple bets into a single wager where all selections must win for the bet to pay out. Parlays offer higher potential payouts than individual bets, but come with increased risk since a single loss results in the entire parlay failing. Common parlay types include 2-leg, 3-leg, 4-leg, and larger multi-leg combinations across various sports and bet types. This breakdown shows our performance on parlay bets, helping you understand the risk-reward profile of combining multiple picks into parlays versus betting them individually.
  </p>
  </div>
- <div class="table-container">
+ <div class="table-container" tabindex="0">
  <table>
  <thead>
  <tr>
@@ -1153,7 +1179,7 @@ tbody tr:hover {
  <strong>First 5 innings (F5) betting</strong> in baseball focuses exclusively on the starting pitcher matchup and early game performance, eliminating the bullpen variable that can make full-game bets unpredictable. F5 bets settle after 5 innings are complete, offering quicker results and more predictable outcomes based on starting pitcher analytics. This strategy is particularly effective when you have strong data on starter performance but less confidence in team bullpens. Our F5 breakdown shows performance across run lines, moneylines, and totals (over/under) specifically for the first 5 innings.
  </p>
  </div>
- <div class="table-container">
+ <div class="table-container" tabindex="0">
  <table>
  <thead>
  <tr>
@@ -1207,7 +1233,7 @@ tbody tr:hover {
  <strong>Total bets (Over/Under)</strong> focus on the combined score of both teams rather than which team wins. You're betting whether the final combined score will be over or under the sportsbook's posted total. Total betting removes the need to predict a winner and instead focuses on game pace, offensive/defensive matchups, weather conditions, and playing style. This breakdown analyzes our performance on all totals combined, plus separate tracking for <strong>Over bets</strong> (expecting high-scoring games) versus <strong>Under bets</strong> (expecting defensive battles or low-scoring contests). Understanding your tendencies on overs vs unders can reveal valuable insights about betting biases and help optimize total bet selection across different sports.
  </p>
  </div>
- <div class="table-container">
+ <div class="table-container" tabindex="0">
  <table>
  <thead>
  <tr>
@@ -1275,7 +1301,7 @@ tbody tr:hover {
  <strong>Team Totals (TT)</strong> focus on a single team's scoring output rather than the combined total of both teams. You're betting whether one specific team will score over or under their posted team total. This removes the other team's performance from the equation and allows you to target teams with explosive offenses, strong defensive matchups, or favorable game scripts. Team totals are especially valuable when you have strong conviction about one team but uncertainty about their opponent.
  </p>
  </div>
- <div class="table-container">
+ <div class="table-container" tabindex="0">
  <table>
  <thead>
  <tr>
@@ -1321,15 +1347,63 @@ tbody tr:hover {
  </div>
 
  <!-- Methodology -->
- <div class="section">
- <h2 class="section-title">🧠 Methodology & Data Source</h2>
+  <!-- SEO Content Section -->
+ <div style="background: linear-gradient(135deg, rgba(26, 26, 26, 0.95) 0%, rgba(20, 20, 40, 0.95) 100%); border: 2px solid var(--accent); border-radius: 15px; padding: 30px; margin-bottom: 40px;">
+ <h2 style="color: var(--gold); font-size: 28px; margin-bottom: 20px; font-family: 'Orbitron', sans-serif;">Understanding Our Confidence-Based Unit System</h2>
+ <p style="font-size: 16px; line-height: 1.8; margin-bottom: 15px;">
+ At BetLegend, every sports betting pick is assigned a confidence rating from <strong style="color: var(--accent);">1 to 6</strong>, which directly determines the recommended unit sizing for optimal bankroll management. This systematic approach to bet sizing ensures that our most confident plays receive appropriate stake allocation while managing risk across the entire portfolio.
+ </p>
+ <p style="font-size: 16px; line-height: 1.8; margin-bottom: 15px;">
+ Our <strong style="color: var(--gold);">confidence scale breakdown</strong> works as follows: <strong>Confidence 1</strong> represents small plays at <strong>0.5 units</strong>, ideal for speculative opportunities or contrarian positions. <strong>Confidence 2</strong> indicates standard plays at <strong>1 unit</strong>, which form the foundation of our betting portfolio. <strong>Confidence 3</strong> signals above-average conviction at <strong>1.5 units</strong>, reserved for favorable matchups with clear statistical edges.
+ </p>
+ <p style="font-size: 16px; line-height: 1.8; margin-bottom: 15px;">
+ Moving up the confidence ladder, <strong style="color: var(--green);">Confidence 4</strong> represents strong plays at <strong>2 units</strong>, typically backed by multiple converging factors such as injury reports, weather conditions, and historical matchup data. <strong style="color: var(--gold);">Confidence 5</strong> indicates premium plays at <strong>2.5 units</strong>, where extensive research and analysis reveal significant value discrepancies in the betting market.
+ </p>
+ <p style="font-size: 16px; line-height: 1.8; margin-bottom: 0;">
+ Finally, <strong style="color: var(--red);">Confidence 6 plays are our MAX BET selections at 3 units</strong>, these represent the absolute highest conviction picks where we've identified exceptional value through comprehensive statistical modeling, situational analysis, and market inefficiencies. This tiered unit system allows bettors to scale their risk appropriately while maximizing returns on our most thoroughly researched picks across NFL, NBA, NHL, MLB, NCAAF, and Soccer betting markets.
+ </p>
+ </div>
+
+ <!-- Internal Authority Links - ADDITIVE ONLY (Jan 12, 2026) -->
+ <div style="background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(0, 224, 255, 0.2); border-radius: 12px; padding: 20px 25px; margin-bottom: 40px;">
+ <div style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 15px;">
+ <span style="color: var(--muted); font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">Quick Links:</span>
+ <a href="blog.html" style="color: var(--accent); text-decoration: none; font-size: 14px; padding: 8px 16px; border: 1px solid rgba(0, 224, 255, 0.3); border-radius: 20px; transition: all 0.2s ease;">Today's Picks</a>
+ <a href="kelly-criterion.html" style="color: var(--gold); text-decoration: none; font-size: 14px; padding: 8px 16px; border: 1px solid rgba(255, 215, 0, 0.3); border-radius: 20px; transition: all 0.2s ease;">Kelly Criterion Calculator</a>
+ <a href="bankroll.html" style="color: var(--gold); text-decoration: none; font-size: 14px; padding: 8px 16px; border: 1px solid rgba(255, 215, 0, 0.3); border-radius: 20px; transition: all 0.2s ease;">Bankroll Management</a>
+ <a href="betting-calculators.html" style="color: var(--accent); text-decoration: none; font-size: 14px; padding: 8px 16px; border: 1px solid rgba(0, 224, 255, 0.3); border-radius: 20px; transition: all 0.2s ease;">All Calculators</a>
+ <a href="proofofpicks.html" style="color: var(--accent); text-decoration: none; font-size: 14px; padding: 8px 16px; border: 1px solid rgba(0, 224, 255, 0.3); border-radius: 20px; transition: all 0.2s ease;">Proof of Picks</a>
+ </div>
+ <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 15px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.1);">
+ <span style="color: var(--muted); font-size: 13px;">Sport Records:</span>
+ <a href="nfl-records.html" style="color: #ccc; text-decoration: none; font-size: 13px;">NFL</a>
+ <span style="color: #444;">|</span>
+ <a href="nba-records.html" style="color: #ccc; text-decoration: none; font-size: 13px;">NBA</a>
+ <span style="color: #444;">|</span>
+ <a href="nhl-records.html" style="color: #ccc; text-decoration: none; font-size: 13px;">NHL</a>
+ <span style="color: #444;">|</span>
+ <a href="mlb-records.html" style="color: #ccc; text-decoration: none; font-size: 13px;">MLB</a>
+ <span style="color: #444;">|</span>
+ <a href="ncaaf-records.html" style="color: #ccc; text-decoration: none; font-size: 13px;">NCAAF</a>
+ <span style="color: #444;">|</span>
+ <a href="ncaab-records.html" style="color: #ccc; text-decoration: none; font-size: 13px;">NCAAB</a>
+ <span style="color: #444;">|</span>
+ <a href="soccer-records.html" style="color: #ccc; text-decoration: none; font-size: 13px;">Soccer</a>
+ <span style="color: #444;">|</span>
+ <a href="player-props-records.html" style="color: #ccc; text-decoration: none; font-size: 13px;">Player Props</a>
+ </div>
+ </div>
+
+
+<div class="section">
+ <h2 id="record-method" class="section-title">🧠 Methodology & Data Source</h2>
  <div class="highlight-box" style="border-left-color: var(--accent);">
  <h3>How This Dashboard Works</h3>
  <ul style="margin-left: 20px; line-height: 2; margin-top: 15px;">
- <li><strong>Auto-updating:</strong> All data pulled live from verified Google Sheets</li>
+ <li><strong>Auto-updating:</strong> The dashboard loads the published graded record first. If unavailable, it attempts to combine the source sheets.</li>
  <li><strong>Complete transparency:</strong> Every pick tracked with date, result, and units</li>
  <li><strong>Calculated metrics:</strong> Win %, ROI, and breakdowns generated automatically</li>
- <li><strong>No manual editing:</strong> Numbers can't be fudged - direct from source</li>
+ <li><strong>Reading returns:</strong> Win rate uses wins divided by wins plus losses. ROI measures net profit divided by the amount risked. Odds and stake size can turn a winning percentage above 50% into a net loss.</li>
  </ul>
  </div>
  </div>
@@ -1587,11 +1661,13 @@ async function fetchAllData() {
    // tracker rows carry the stake; sheet rows carry only P/L, which extractBetSize reverses into a stake
    Units: r.Units || r.ProfitLoss, fromPickTracker: !!r.Units,
    League: r.League, sport: r.Sport, unitPL: parseFloat(r.ProfitLoss) || 0, fromCanonical: true }));
+  document.getElementById('record-source').textContent = 'Published graded picks · Record shown as wins, losses and pushes.';
   console.log(`Loaded the canonical record: ${allData.length} graded bets`);
   return;
  } catch (err) {
   console.warn('Canonical record unavailable, merging the live sheets instead', err);
  }
+ document.getElementById('record-source').textContent = 'Published record unavailable. The backup sheet feed may be incomplete or differ from the reviewed totals.';
  return fetchAllDataLive();
 }
 
