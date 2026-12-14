@@ -7,7 +7,9 @@ deployment guard against fresh regressions, not a full historical SEO cleanup.
 
 from __future__ import annotations
 
-import argparse
+import argparse,hashlib,json
+from zoneinfo import ZoneInfo
+from featured_reading import links, TARGETS
 import datetime as dt
 import re
 import sys
@@ -82,6 +84,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--live", action="store_true", help="Audit the public website instead of local files.")
     parser.add_argument("--max-age-days", type=int, default=7)
     parser.add_argument("--base-url", default=BASE_URL)
+    parser.add_argument("--daily-only",action="store_true",help="Isolate daily delivery from the additional mandatory long-form checks")
     return parser.parse_args()
 
 
@@ -140,6 +143,7 @@ def latest_sport_page(sport: str) -> tuple[str, str]:
             # The previews-discovery audit gates on PREVIEW content. Standalone
             # pick / prediction pages are a separate section/template, and hub /
             # archive / record pages are not daily previews.
+            if any(v in name for v in ("-history.", "-ats.", "splits", "trends")):continue
             if "archive" in name or "record" in name or "previews.html" in name:
                 continue
             if "pick" in name or "prediction" in name:
@@ -292,6 +296,33 @@ def assert_reachable_from_hub(hub_rel: str, target_rel: str, sport: str, args: a
     )
 
 
+def in_place_coverage(page,args,today):
+    # Only accept dated research on the indexed page itself. Never infer a
+    # publication date from a refreshed scoreboard, game date or file mtime.
+    manifest=REPO/'.github/matchup-evidence.json'
+    if not manifest.exists():return False
+    item=json.loads(manifest.read_text('utf8')).get(page)
+    if not item:return False
+    checked=dt.datetime.fromisoformat(item['checked']).astimezone(ZoneInfo("America/Los_Angeles")).date()
+    if not 0<=(today-checked).days<=args.max_age_days:return False
+    body=read(page,args)[2].replace("\r\n","\n")
+    m=re.search('<!--MATCHUP-NOTE-START-->(.*?)<!--MATCHUP-NOTE-END-->',body,re.S)
+    if not m or hashlib.sha256(m[1].encode()).hexdigest()!=item['checksum']:return False
+    if len(m[1].split())<260 or len(item['sources'])<4 or min(item['samples'])<5:return False
+    if not all(x.replace('&','&amp;') in m[1] for x in item['sources']):return False
+    dates=re.search('data-game-date="([0-9-]+)" data-through="([0-9-]+)"',m[1])
+    if not dates:return False
+    event,through=map(dt.date.fromisoformat,dates.groups())
+    start=dt.datetime.fromisoformat(item["start"].replace("Z","+00:00"))
+    if start.astimezone(ZoneInfo("America/New_York")).date()!=event:return False
+    if dt.datetime.now(dt.timezone.utc)>=start:return False
+    if not through<=checked<=event or (today-through).days>args.max_age_days or event<today:return False
+    if 'id="'+item['id']+'"' not in m[1]:return False
+    assert_linked('featured-game-calendar.html',page+'#'+item['id'],args)
+    print(f'Verified in-place coverage {page} through {through}, event {event}, checked {checked}')
+    return True
+
+
 def audit(args: argparse.Namespace) -> None:
     urls = sitemap_urls(args)
     robots_status, _, robots = read("robots.txt", args)
@@ -302,18 +333,33 @@ def audit(args: argparse.Namespace) -> None:
 
     latest_featured_date, latest_featured = latest_featured_page()
     latest_date = dt.date.fromisoformat(latest_featured_date)
-    today = dt.date.today()
-    if (today - latest_date).days > args.max_age_days:
-        raise AuditError(f"Latest featured game is stale: {latest_featured_date} {latest_featured}")
+    today = dt.datetime.now(ZoneInfo("America/Los_Angeles")).date()
+    overdue=[]
+    if latest_date>today:raise AuditError("Future featured entry")
+    # The long-form thread and daily posted wagers are distinct. Validate both.
+    blog=require_page("blog.html",args,urls)
+    rows=links(blog)
+    home=read("index.html",args)[2]
+    for d,(a,title) in rows.items():
+        if d>today or (today-d).days>31:raise AuditError("Missing recent daily articles")
+        for target in TARGETS:assert_linked(target,"blog.html#"+a,args)
+    first=max(rows)
+    if first!=next(iter(rows)) or (today-first).days>args.max_age_days:
+        raise AuditError("Daily analysis stale or out of order")
+    if "blog.html#"+rows[first][0] not in home:raise AuditError("Missing current homepage pick")
+    if (today-latest_date).days>args.max_age_days and not in_place_coverage(TARGETS[0],args,today):
+        overdue.append("Featured Game")
+        print(f"::warning::Long-form Game of the Day stopped at {latest_date}. Daily analysis is current through {first}.")
+    print(f"Latest daily analysis: {first} {rows[first][0]}")
     require_page(latest_featured.split("#")[0], args, urls)
     assert_surfaces_latest("featured-game-of-the-day.html", latest_featured, args)
     assert_linked("featured-game-calendar.html", latest_featured, args)
 
     recent_featured = [
         date for date, _ in featured_entries()
-        if (today - dt.date.fromisoformat(date)).days <= 31
+        if 0 <= (today - dt.date.fromisoformat(date)).days <= 31
     ]
-    if len(recent_featured) < 2:
+    if len(recent_featured) < 2 and not args.daily_only:
         raise AuditError(f"Featured calendar data does not expose recent entries: {recent_featured}")
 
     for sport, index_rel in SPORT_INDEXES.items():
@@ -325,21 +371,31 @@ def audit(args: argparse.Namespace) -> None:
         # present rather than grepping a brittle hardcoded month-name string.
         if "-calendar.js" not in index_content or 'id="month-select"' not in index_content:
             raise AuditError(f"{index_rel} is missing the live archive calendar")
+        require_page(index_rel,args,urls)
+        assert_linked("index.html", index_rel,args)
+        slate=re.search(r'<section [^>]*id="current-slate" data-sport="'+sport+r'" data-updated="(\d{4}-\d{2}-\d{2})"[^>]*>(.*?)</section>',index_content,re.S)
+        if not slate:raise AuditError("Missing dated schedule for "+sport)
+        age=(today-dt.date.fromisoformat(slate[1])).days
+        if age<0 or age>min(1,args.max_age_days):raise AuditError("Stale schedule for "+sport)
+        if not in_offseason(sport,today) and ('<tbody>' not in slate[2] or '<td>' not in slate[2] or 'ESPN' not in slate[2]):raise AuditError("Missing sourced matchups for "+sport)
         page_date, page_rel = latest_sport_page(sport)
         # Freshness window, not calendar month: survives month rollovers and
         # tolerates legitimate playoff off-days/offseason gaps, while still
         # catching a sport that has genuinely gone stale.
         stale = (today - dt.date.fromisoformat(page_date)).days > args.max_age_days
-        if stale and not in_offseason(sport, today):
-            raise AuditError(f"Latest {sport.upper()} page is stale: {page_date} {page_rel}")
+        if stale and not in_offseason(sport, today) and not in_place_coverage(index_rel,args,today):
+            overdue.append(sport)
+            print(f"::warning::Last long-form {sport.upper()} preview {page_date}. Current schedule {slate[1]}.")
         require_page(page_rel, args, urls, allow_canonical_target=True)
         assert_reachable_from_hub(index_rel, page_rel, sport, args)
 
-    print("Discovery audit passed.")
-    print(f"Latest featured game: {latest_featured_date} {latest_featured}")
+    if overdue and not args.daily_only:
+        raise AuditError("Missing current long-form coverage: "+", ".join(overdue))
+    print("Daily discovery passed." if args.daily_only else "Discovery audit passed.")
+    print(f"Last standalone featured archive entry: {latest_featured_date} {latest_featured}")
     for sport in SPORT_INDEXES:
         page_date, page_rel = latest_sport_page(sport)
-        print(f"Latest {sport.upper()} preview: {page_date} {page_rel}")
+        print(f"Last standalone {sport.upper()} archive entry: {page_date} {page_rel}")
 
 
 def main() -> int:

@@ -417,7 +417,7 @@ def render_block(key, data, now_pt, analysis_date=None, page=None):
     # label already exists, so it does not stack a second note above today's slate.
     analysis_note = '\n<span id="board-date-note" hidden></span>'
     if analysis_date:
-        analysis_note = (f'\n<p class="cs-archive-note" id="board-date-note">The written analysis below this slate was published '
+        analysis_note = (f'\n<p class="cs-archive-note" id="board-date-note">The original archived breakdown was published '
                          f'{esc(analysis_date)}. New BetLegend picks post daily to the '
                          f'<a href="blog.html">BetLegend blog</a>.</p>')
     block = (f"{START}\n{CSS}\n<section {attrs}>\n<h2>{esc(head)}</h2>\n{sub}{extra}\n" + "\n".join(parts)
@@ -487,6 +487,7 @@ def update_page(path, key, data, now_pt, is_main_hub):
     rest = page[m.end():end]
     # Other auto-managed blocks (Pro module, email signup) are not "written analysis".
     rest = re.sub(r"<!-- (PRO-CTA|EMAIL-SIGNUP|DATA-LINKS)-START.*?<!-- \1-END -->", "", rest, flags=re.S)
+    rest = re.sub('<!--MATCHUP-NOTE-START-->.*?<!--MATCHUP-NOTE-END-->', '', rest, flags=re.S)
     rest_text = re.sub(r"<[^>]+>|\s+", "", rest)
     main_hash = hashlib.sha1(rest_text.encode("utf-8")).hexdigest()[:12]
     has_rest = len(rest_text) > 200

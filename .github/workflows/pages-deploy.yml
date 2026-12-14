@@ -79,6 +79,7 @@ jobs:
 
       - name: Apply shared styles to the assembled site
         run: |
+          python3 -c "from pathlib import Path; from scripts.featured_reading import sync; sync(Path('_site'))"
           python3 .github/blue_site.py _site
 
       - name: Prove the artifact still carries the site
