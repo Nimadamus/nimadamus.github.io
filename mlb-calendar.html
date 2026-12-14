@@ -249,17 +249,18 @@ header.nav .trial{display:inline-flex;align-items:center;justify-content:center;
  </div>
  <div class="stats-bar" id="stats-bar">Loading...</div>
  <div class="month-selector">
- <label for="month-select">Select Month:</label>
- <select id="month-select" class="month-dropdown" onchange="showMonth(this.value)"></select>
+ <label for="archive-month">Select Month:</label>
+ <select id="archive-month" class="month-dropdown" onchange="showMonth(this.value)"></select>
  </div>
  <div id="calendars-container"></div>
  <div class="back-link">
  <a href="mlb-previews.html">Back to Today's MLB</a>
  </div>
 </div>
-<script src="mlb-archive-data.js?v=20260515calendarfix"></script>
+<script src="scripts/mlb-calendar.js"></script>
 <script>
-const DATA = MLB_ARCHIVE;
+(() => {
+const DATA = ARCHIVE_DATA.filter(item=>item.page && item.page !== 'mlb-previews.html');
 const gamesMap = {};
 DATA.forEach(game => {
  if (!gamesMap[game.date]) gamesMap[game.date] = [];
@@ -283,21 +284,20 @@ const sortedGames = [...DATA].sort((a, b) => b.date.localeCompare(a.date));
 const latestGame = sortedGames[0];
 
 document.getElementById('stats-bar').innerHTML =
- '<span>Total Archive Dates: <strong>' + DATA.length + '</strong></span>' +
- '<span>Latest: <strong>' + (latestGame ? latestGame.title : '') + '</strong></span>';
+ '<span>Total Archive Dates: <strong>' + Object.keys(gamesMap).length + '</strong></span>' +
+ '<span>Latest: <strong>' + (latestGame ? String(latestGame.title).replaceAll('&','&amp;').replaceAll('<','&lt;') : '') + '</strong></span>';
 
 const months = new Set();
 DATA.forEach(game => {
  const [year, month] = game.date.split('-');
  months.add(year + '-' + month);
 });
-const currentMonth = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0');
-months.add(currentMonth);
+if (!months.size) months.add(todayStr.slice(0,7));
 
 const sortedMonths = Array.from(months).sort().reverse();
 const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
-const monthSelect = document.getElementById('month-select');
+const monthSelect = document.getElementById('archive-month');
 sortedMonths.forEach((monthKey, idx) => {
  const [year, month] = monthKey.split('-');
  const option = document.createElement('option');
@@ -349,7 +349,11 @@ sortedMonths.forEach((monthKey, idx) => {
  const games = gamesMap[dateStr] || [];
  if (games.length) {
  dayDiv.className += ' available is-linked';
+ dayDiv.tabIndex=0;
+ dayDiv.setAttribute('role','link');
+ dayDiv.setAttribute('aria-label', dateStr+' '+games[0].title);
  dayDiv.onclick = function() { window.location.href = games[0].page; };
+ dayDiv.onkeydown = e=>{if(e.key==='Enter') dayDiv.click();};
  const tooltip = document.createElement('span');
  tooltip.className = 'game-tooltip';
  tooltip.textContent = games.map(g => g.title).join(' | ');
@@ -381,10 +385,11 @@ sortedMonths.forEach((monthKey, idx) => {
  calendarsContainer.appendChild(calendarDiv);
 });
 
-function showMonth(monthKey) {
+window.showMonth = function showMonth(monthKey) {
  document.querySelectorAll('.calendar-container').forEach(cal => cal.classList.remove('active'));
  document.getElementById('calendar-' + monthKey).classList.add('active');
-}
+};
+})();
 </script>
 
     <!-- Related Analysis Section - Internal Linking -->

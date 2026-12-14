@@ -766,6 +766,16 @@ header.nav .trial{display:inline-flex;align-items:center;justify-content:center;
  window.__nflUnitsChart.destroy(); 
  }
 
+ if (typeof Chart !== 'function') {
+   ctx.hidden=true;
+   if(!document.querySelector('.chart-unavailable')){
+     const note=document.createElement('p');
+     note.className='chart-unavailable';
+     note.textContent='Chart unavailable. See the results table for individual bets.';
+     ctx.after(note);
+   }
+   return;
+ }
  window.__nflUnitsChart = new Chart(ctx.getContext('2d'), {
  type: 'line',
  data: {

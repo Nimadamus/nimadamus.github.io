@@ -224,4 +224,5 @@ const mlbPicksData = [
     {"Date":"7-20-2025","Sport":"MLB","Pick":"Phillies F5 ML","Line":"-180","Result":"L","Units":"-1.8"},
     {"Date":"7-20-2025","Sport":"MLB","Pick":"Padres/Nationals F5 under 4.5","Line":"-160","Result":"L","Units":"-1.6"},
     {"Date":"7-20-2025","Sport":"MLB","Pick":"Red Sox F5 ML","Line":"-154","Result":"L","Units":"-1.54"},
-    {"Date":"7-20-2025","Sport":"MLB","Pick":"Astros/Mariners F5 under 3.5","Line":"-13
+    {"Date":"7-20-2025","Sport":"MLB","Pick":"Astros/Mariners F5 under 3.5","Line":"-135","Result":"L","Units":"-1.35"}
+];

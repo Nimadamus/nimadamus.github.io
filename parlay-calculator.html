@@ -476,24 +476,26 @@
  }
 
  function calculateParlay() {
- const betAmount = parseFloat(document.getElementById('betAmount').value) || 0;
- const legInputs = document.querySelectorAll('.leg-odds');
- const odds = [];
-
- for (let input of legInputs) {
- const value = input.value.trim();
- if (!value) continue;
- const oddsValue = parseFloat(value);
- if (!isNaN(oddsValue)) {
- odds.push(oddsValue);
+ const results = document.getElementById('results');
+ results.classList.remove('show');
+ const stake=document.getElementById('betAmount');
+ const betAmount=stake.valueAsNumber;
+ if(!Number.isFinite(betAmount) || betAmount<1 || !Number.isSafeInteger(Math.round(100*betAmount)) || !/^\d+(\.\d{1,2})?$/.test(stake.value)){
+   stake.focus();
+   alert('Enter a stake of at least $1 with at most two decimal places.');
+   return;
  }
+ const odds=[];
+ for(const input of document.querySelectorAll('.leg-odds')){
+   const value=input.value.trim().replace(/^−/,'-');
+   if(!/^[+-]?\d+$/.test(value) || Math.abs(Number(value))<100 || !Number.isSafeInteger(Number(value))){
+     input.focus();
+     alert('Enter whole American odds of +100 or higher or -100 or lower for every leg.');
+     return;
+   }
+   odds.push(Number(value));
  }
-
- if (odds.length < 2) {
- alert('Please enter at least 2 leg odds');
- return;
- }
-
+ if(odds.length<2) return;
  let totalDecimalOdds = 1;
  for (let americanOdd of odds) {
  let decimalOdd;
@@ -506,6 +508,10 @@
  }
 
  const totalPayout = betAmount * totalDecimalOdds;
+ if (!Number.isFinite(totalPayout) || totalDecimalOdds<=1 || totalPayout*100>Number.MAX_SAFE_INTEGER) {
+   alert('Payout outside the supported range.');
+   return;
+ }
  const totalProfit = totalPayout - betAmount;
 
  let americanOdds;

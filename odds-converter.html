@@ -978,203 +978,44 @@
  decimalInput.addEventListener('input', () => convertFromDecimal());
  fractionalInput.addEventListener('input', () => convertFromFractional());
 
- function convertFromAmerican() {
- if (isUpdating) return;
- isUpdating = true;
-
- const value = americanInput.value.trim();
- if (!value) {
- clearAll();
- isUpdating = false;
- return;
+ const fields = [americanInput, decimalInput, fractionalInput];
+ probDisplay.setAttribute('aria-live','polite');
+ function clearAll(keep) {
+   for(const field of fields){
+     field.removeAttribute('aria-invalid');
+     if(field!==keep) field.value='';
+   }
+   probDisplay.textContent='—';
  }
-
- const odds = parseFloat(value);
- if (isNaN(odds)) {
- isUpdating = false;
- return;
+ // Reduce the exact price before rounding displayed values.
+ function convert(field){
+   clearAll(field);
+   const text=field.value.trim().replace(/^−/,'-');
+   if(!text) return;
+   let n,d;
+   if(field===americanInput && /^[+-]?\d+$/.test(text) && Math.abs(+text)>=100){
+     [n,d]= +text>0 ? [+text,100] : [100,-text];
+   }else if(field===decimalInput && /^\d+(?:\.\d{1,6})?$/.test(text)){
+     d=10**(text.split('.')[1] || '').length;
+     n=Number(text.replace('.',''))-d;
+   }else if(field===fractionalInput && /^\d+\s*\/\s*\d+$/.test(text)){
+     [n,d]=text.split('/').map(Number);
+   }
+   if(![n,d].every(v=>Number.isSafeInteger(v) && v>0 && v<=1000000000)){
+     field.setAttribute('aria-invalid','true');
+     probDisplay.textContent='Enter a valid price';
+     return;
+   }
+   let a=n,b=d;
+   while(b) [a,b]=[b,a%b];
+   if(field!==americanInput) americanInput.value=(n>=d?'+':'-')+Math.round(100*Math.max(n,d)/Math.min(n,d));
+   if(field!==decimalInput) decimalInput.value=(1+n/d).toFixed(2)==='1.00' ? String(1+n/d) : (1+n/d).toFixed(2);
+   if(field!==fractionalInput) fractionalInput.value=(n/a)+'/'+(d/a);
+   probDisplay.textContent=(100*d/(n+d)).toFixed(2)+'%';
  }
-
- // Convert to decimal
- let decimal;
- if (odds > 0) {
- decimal = (odds / 100) + 1;
- } else {
- decimal = (100 / Math.abs(odds)) + 1;
- }
-
- // Update other fields
- decimalInput.value = decimal.toFixed(2);
- fractionalInput.value = decimalToFractional(decimal);
- 
- // Calculate implied probability
- let probability;
- if (odds > 0) {
- probability = 100 / (odds + 100) * 100;
- } else {
- probability = Math.abs(odds) / (Math.abs(odds) + 100) * 100;
- }
- probDisplay.textContent = probability.toFixed(2) + '%';
-
- isUpdating = false;
- }
-
- function convertFromDecimal() {
- if (isUpdating) return;
- isUpdating = true;
-
- const value = decimalInput.value.trim();
- if (!value) {
- clearAll();
- isUpdating = false;
- return;
- }
-
- const decimal = parseFloat(value);
- if (isNaN(decimal) || decimal < 1) {
- isUpdating = false;
- return;
- }
-
- // Convert to American
- let american;
- if (decimal >= 2.0) {
- american = '+' + Math.round((decimal - 1) * 100);
- } else {
- american = '-' + Math.round(100 / (decimal - 1));
- }
-
- // Update other fields
- americanInput.value = american;
- fractionalInput.value = decimalToFractional(decimal);
- 
- // Calculate implied probability
- const probability = (1 / decimal) * 100;
- probDisplay.textContent = probability.toFixed(2) + '%';
-
- isUpdating = false;
- }
-
- function convertFromFractional() {
- if (isUpdating) return;
- isUpdating = true;
-
- const value = fractionalInput.value.trim();
- if (!value) {
- clearAll();
- isUpdating = false;
- return;
- }
-
- // Parse fractional odds
- const parts = value.split('/');
- if (parts.length !== 2) {
- isUpdating = false;
- return;
- }
-
- const numerator = parseFloat(parts[0]);
- const denominator = parseFloat(parts[1]);
-
- if (isNaN(numerator) || isNaN(denominator) || denominator === 0) {
- isUpdating = false;
- return;
- }
-
- // Convert to decimal
- const decimal = (numerator / denominator) + 1;
-
- // Update other fields
- decimalInput.value = decimal.toFixed(2);
- 
- // Convert to American
- let american;
- if (decimal >= 2.0) {
- american = '+' + Math.round((decimal - 1) * 100);
- } else {
- american = '-' + Math.round(100 / (decimal - 1));
- }
- americanInput.value = american;
-
- // Calculate implied probability
- const probability = (1 / decimal) * 100;
- probDisplay.textContent = probability.toFixed(2) + '%';
-
- isUpdating = false;
- }
-
- function decimalToFractional(decimal) {
- const decimalValue = decimal - 1;
- 
- // Common fractional odds lookup
- const commonFractions = {
- '0.50': '1/2',
- '0.67': '2/3',
- '0.75': '3/4',
- '0.80': '4/5',
- '0.83': '5/6',
- '0.91': '10/11',
- '1.00': '1/1',
- '1.20': '6/5',
- '1.25': '5/4',
- '1.33': '4/3',
- '1.50': '3/2',
- '1.67': '5/3',
- '1.75': '7/4',
- '2.00': '2/1',
- '2.50': '5/2',
- '3.00': '3/1',
- '3.50': '7/2',
- '4.00': '4/1',
- '5.00': '5/1',
- '6.00': '6/1',
- '7.00': '7/1',
- '8.00': '8/1',
- '9.00': '9/1',
- '10.00': '10/1',
- '11.00': '11/1',
- '12.00': '12/1',
- '13.00': '13/1',
- '14.00': '14/1',
- '15.00': '15/1',
- '20.00': '20/1',
- '25.00': '25/1',
- '50.00': '50/1',
- '100.00': '100/1'
- };
-
- // Check for exact match
- const decimalStr = decimalValue.toFixed(2);
- if (commonFractions[decimalStr]) {
- return commonFractions[decimalStr];
- }
-
- // Otherwise approximate
- let bestNumerator = 1;
- let bestDenominator = 1;
- let smallestDifference = Math.abs(decimalValue - 1);
-
- for (let denom = 1; denom <= 20; denom++) {
- const numer = Math.round(decimalValue * denom);
- const fraction = numer / denom;
- const difference = Math.abs(decimalValue - fraction);
-
- if (difference < smallestDifference) {
- smallestDifference = difference;
- bestNumerator = numer;
- bestDenominator = denom;
- }
- }
-
- return `${bestNumerator}/${bestDenominator}`;
- }
-
- function clearAll() {
- americanInput.value = '';
- decimalInput.value = '';
- fractionalInput.value = '';
- probDisplay.textContent = '50.00%';
- }
+ function convertFromAmerican(){convert(americanInput)}
+ function convertFromDecimal(){convert(decimalInput)}
+ function convertFromFractional(){convert(fractionalInput)}
 
  function resetCalculator() {
  clearAll();

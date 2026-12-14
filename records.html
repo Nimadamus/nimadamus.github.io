@@ -675,7 +675,7 @@ tbody tr:hover {
  <!-- Overall Summary Cards -->
  <div class="summary-grid">
  <div class="stat-card">
- <div class="stat-label">Total Record</div>
+ <div class="stat-label">All sports W-L-P</div>
  <div class="stat-value" id="total-record">1716-1437-87</div>
  <div class="progress-bar">
  <div class="progress-fill" id="win-progress" style="width: 0%;"></div>
@@ -698,6 +698,7 @@ tbody tr:hover {
  </div>
  </div>
 
+ <div class="results-net" role="status" aria-live="polite"><span>All sports net units</span><div class="negative" id="record-net">-99.51u</div><a href="#by-sport">By sport</a></div>
  <p class="records-scope-note" style="max-width:900px;margin:14px auto 0;color:#9bb3c9;font-size:14px;line-height:1.5;text-align:center">The overall record includes cross-sport parlays, single bets that combine two sports. Each sport's own records page counts only that sport's bets, so the sport pages add up to slightly less than the overall record. Every bet is graded at the price it was posted at.</p>
  <!-- Sport Breakdown -->
  <div class="section">
@@ -1936,6 +1937,9 @@ function calculateOverallStats() {
  document.getElementById('win-rate').className = `stat-value ${stats.winRate >= 50 ? 'positive' : 'negative'}`;
  document.getElementById('avg-odds').textContent = stats.avgOdds > 0 ? '+' + stats.avgOdds : stats.avgOdds;
  document.getElementById('total-picks').textContent = totalPicks;
+ const net = document.getElementById('record-net');
+ net.textContent = blCents(stats.units)+'u';
+ net.className = stats.units < 0 ? 'negative' : stats.units > 0 ? 'positive' : 'even';
  document.getElementById('win-progress').style.width = stats.winRate + '%';
 }
 

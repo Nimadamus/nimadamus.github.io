@@ -41,7 +41,7 @@ RECORD_RE = re.compile(r"^\d+-\d+(-\d+)?$")
 NO_PICKS_MSG = "No upcoming picks at this time. Check back soon!"
 FAIL_MARKERS = ("Could not load", "Loading Picks", "Loading...")
 
-RECORDS_STATS = ["total-record", "win-rate", "avg-odds", "total-picks"]
+RECORDS_STATS = ["total-record", "win-rate", "avg-odds", "total-picks", "record-net"]
 RECORDS_TBODIES = [
     "sport-breakdown", "bet-type-breakdown", "monthly-breakdown",
     "unit-sizing-breakdown", "teaser-breakdown", "parlay-breakdown",

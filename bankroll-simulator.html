@@ -792,13 +792,16 @@
 
 <script>
 function runSimulation() {
- const startBankroll = parseFloat(document.getElementById('startBankroll').value) || 1000;
- const winRate = parseFloat(document.getElementById('winRate').value) / 100 || 0.55;
- const americanOdds = parseFloat(document.getElementById('odds').value) || -110;
- const betSizePct = parseFloat(document.getElementById('betSize').value) / 100 || 0.02;
- const betsPerWeek = parseInt(document.getElementById('betsPerWeek').value) || 10;
- const years = parseInt(document.getElementById('years').value) || 5;
-
+ for(const id of ['chartContainer','resultsGrid','insightBox']) document.getElementById(id).classList.remove('show');
+ const inputs=['startBankroll','winRate','odds','betSize','betsPerWeek','years'].map(id=>document.getElementById(id));
+ for (const field of inputs) {
+   field.required=true;
+   if(field.id==='odds')field.setCustomValidity(Math.abs(field.valueAsNumber)>=100 && Number.isSafeInteger(field.valueAsNumber) ? '' : 'Enter whole American odds at least 100 in magnitude.');
+   if(!field.reportValidity())return;
+ }
+ const [startBankroll,percent,americanOdds,size,betsPerWeek,years]=inputs.map(el=>Number(el.value));
+ const winRate=percent/100, betSizePct=size/100;
+ if(![1,5,10,20].includes(years))return;
  // Convert American odds to decimal
  let decimalOdds;
  if (americanOdds > 0) {
@@ -830,6 +833,10 @@ function runSimulation() {
  bankroll -= betAmount;
  }
 
+ if(!Number.isFinite(bankroll)){
+   alert('Projection exceeds the numeric range. Reduce the time horizon or stake.');
+   return;
+ }
  bankroll = Math.max(0, bankroll);
 
  if ((bet + 1) % sampleInterval === 0 || bet === totalBets - 1) {
@@ -874,10 +881,10 @@ function runSimulation() {
 
  // Update results
  document.getElementById('expectedValue').textContent = '$' + formatNumber(medianValue);
- document.getElementById('expectedGrowth').textContent = '+' + ((medianValue / startBankroll - 1) * 100).toFixed(0) + '%';
+ document.getElementById('expectedGrowth').textContent = (medianValue >= startBankroll ? '+' : '') + ((medianValue / startBankroll - 1) * 100).toFixed(0) + '%';
 
  document.getElementById('bestValue').textContent = '$' + formatNumber(best10Value);
- document.getElementById('bestGrowth').textContent = '+' + ((best10Value / startBankroll - 1) * 100).toFixed(0) + '%';
+ document.getElementById('bestGrowth').textContent = (best10Value >= startBankroll ? '+' : '') + ((best10Value / startBankroll - 1) * 100).toFixed(0) + '%';
 
  document.getElementById('worstValue').textContent = '$' + formatNumber(worst10Value);
  document.getElementById('worstGrowth').textContent = worst10Value >= startBankroll ?
@@ -885,7 +892,7 @@ function runSimulation() {
  ((worst10Value / startBankroll - 1) * 100).toFixed(0) + '%';
 
  const annualRoi = (Math.pow(medianValue / startBankroll, 1 / years) - 1) * 100;
- document.getElementById('annualRoi').textContent = '+' + annualRoi.toFixed(1) + '%';
+ document.getElementById('annualRoi').textContent = (annualRoi >= 0 ? '+' : '') + annualRoi.toFixed(1) + '%';
  document.getElementById('totalBets').textContent = totalBets.toLocaleString() + ' bets';
 
  // Generate insight

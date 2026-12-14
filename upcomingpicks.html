@@ -575,6 +575,8 @@
  }
 
  // Fetch and process picks
+ if (!window.Papa || !tableBody) return;
+ const display = v => String(v || '--').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
  Papa.parse(googleSheetUrl, {
  download: true,
  header: true,
@@ -601,10 +603,10 @@
 
  tableHTML += `
  <tr>
- <td>${pick.Date || '--'}</td>
- <td>${pick.Game || '--'}</td>
- <td>${pick.Pick || '--'}</td>
- <td>${pick.Line || '--'}</td>
+ <td>${display(pick.Date)}</td>
+ <td>${display(pick.Game)}</td>
+ <td>${display(pick.Pick)}</td>
+ <td>${display(pick.Line)}</td>
  <td>${statusHTML}</td>
  </tr>
  `;
@@ -613,7 +615,7 @@
  tableBody.innerHTML = tableHTML;
  },
  error: function(error) {
- tableBody.innerHTML = '<tr><td colspan="5">Could not load picks. Please try again later.</td></tr>';
+ if (!tableBody.rows.length) tableBody.innerHTML = '<tr><td colspan="5">Could not load picks. Please try again later.</td></tr>';
  console.error("Error fetching or parsing data:", error);
  }
  });
