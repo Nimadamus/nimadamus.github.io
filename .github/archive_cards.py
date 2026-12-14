@@ -161,4 +161,6 @@ def build(root):
                 s=s.replace("item.querySelector('summary, a')","(item.querySelector('summary, .bl-label') || item.querySelector('a'))")
         s=re.sub(r'(<a href="/?)'+re.escape(month)+r'(">(?:Picks|picks archive|&larr; Back to All Picks|Recent BetLegend picks and analysis)</a>)',r'\g<1>complete-archive.html\2',s,flags=re.I)
         f.write_bytes(s.encode())
+    import library
+    library.build(root)
     print('Archive templates',len(pages),'dated picks',len(picks))

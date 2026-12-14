@@ -38,3 +38,25 @@
    if(img.complete&&!img.naturalWidth) repair(img);
  }
 })();
+
+(() => {
+ const form=document.getElementById('bl-filters');
+ if(!form)return;
+ const filters=Array.from(form.querySelectorAll('select'));
+ const rows=Array.from(document.querySelectorAll('.ar-row[data-filter]'),el=>[el,el.dataset.filter.split('|')]);
+ function apply(){
+  const [year,month]=filters;
+  if(year.value && !month.value.startsWith(year.value))month.value='';
+  for(const opt of month.options)opt.disabled=!!(opt.value && year.value && !opt.value.startsWith(year.value));
+  let n=0;
+  const values=filters.map(el=>el.value);
+  for(const [el,keys] of rows){
+   el.hidden=!values.every((value,i)=>!value || keys[i]===value);
+   if(!el.hidden)n++;
+  }
+  form.querySelector('output').textContent=n?n+' '+(n===1?'entry':'entries'):'No matches. Try clearing a filter.';
+ }
+ form.addEventListener('change',apply);
+ form.addEventListener('reset',()=>requestAnimationFrame(apply));
+ apply();
+})();

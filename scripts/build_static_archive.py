@@ -265,6 +265,8 @@ def main():
         pages[SOCCER_REVIEW]["title"] = "Arsenal vs Sporting CP and Bayern Munich vs Real Madrid · Champions League second legs"
     if NHL_BOARD in pages:
         pages[NHL_BOARD]["title"] = "NHL · Blue Jackets at Devils, Maple Leafs at Oilers and five more matchups"
+    if "ncaaf.html" in pages:
+        pages["ncaaf.html"] = {"title": "College football slate, odds and analysis", "date": ""}
     if "soccer.html" in pages:
         pages["soccer.html"] = {"title": "Current soccer slate and odds", "date": ""}
     pages[DENVER_SLUG] = {"title": "Timberwolves at Nuggets", "date": "2026-04-27"}
