@@ -101,6 +101,9 @@ def build(root):
         desc,hint=data.get(key,('',''))
         picks[key]=(key,title,date(stamp),summary or desc,hint)
         data[key]=picks[key][3:]
+    # A visible posting date and article metadata agree on this featured game.
+    michigan='michigan-at-illinois-analysis-stats-preview.html'
+    if michigan in data:data[michigan]=(data[michigan][0],'NCAAB')
     ordered=sorted(picks.values(),key=lambda a:a[2],reverse=True)
     for name,items in pages.items():
         f=root/name
@@ -139,6 +142,7 @@ def build(root):
             assert s.count('<!--BL-MONTH-->')==1 and 'class="pick-card"' not in s and 'class="codex-latest-picks"' not in s
             s=re.sub('<!--BL-MONTH-->.*?<!--/BL-MONTH-->',lambda _:directory([r for r in ordered if r[2].startswith('2026-03') and not r[0].endswith('#post-20260307-kings-teamtotal-under')]),s,flags=re.S)
         if name=='complete-archive.html':
+            s=re.sub(r'(<li><a href="'+re.escape(michigan)+r'">[^<]*</a><span class="ca-date">)2026-02-26',r'\g<1>2026-02-27',s)
             existing=set(re.findall(r'href="/?([^"]+)"',s))
             links=[r for r in ordered if r[0] not in existing]
             group='<h2>Daily picks <span class="ca-count">'+str(len(links))+'</span></h2><ul class="ca-list">'

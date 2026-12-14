@@ -3,14 +3,14 @@ import re,json,collections,html
 from datetime import date as calendar
 from archive_cards import get,date,art,clean,esc,sport_hint
 from pathlib import Path
-def classify(key,title,group):
+def classify(key,title,group,hint):
     text=key.replace('-',' ')+' '+title
     sport={'college football':'NCAAF','college basketball':'NCAAB','soccer':'Soccer','world cup':'Soccer','cfp':'NCAAF'}
     explicit=get(r'\b(ncaab|ncaaf|mlb|nhl|nfl|nba|college basketball|college football|soccer|world cup|cfp)\b',text).lower()
     league=sport.get(explicit,explicit.upper())
     if not league and group in ('NFL','NBA','NHL','MLB','NCAAF','NCAAB','Soccer'):league=group
     if 'handicapping-hub' in key:league='Multi-sport'
-    if not league and group=='Daily picks':league=sport_hint(title).upper() if sport_hint(title).upper() in ('NBA','NHL','MLB','NCAAB','NFL','NCAAF') else ''
+    if not league and hint in ('NBA','NHL','MLB','NCAAB','NFL','NCAAF'):league=hint
     media=art('Soccer','') if league=='Soccer' else art((league+' '+title).strip(),'')
     league=league or get('data-sport="([^"]+)',media) or 'Other'
     kind=next((label for pattern,label in [(r'news','News'),(r'featured.game','Featured games'),(r'hub|tool|calculator|guide|history|record|odds.converter','Research'),(r'preview|prediction','Previews'),(r'pick|moneyline|team.total|run.line|puck.line|player.prop','Picks')] if re.search(pattern,text,re.I)),'Analysis')
@@ -26,10 +26,12 @@ def build(root):
     # A schedule endpoint is not a publication date on the rolling football page.
     ca=re.sub(r'(<li><a href="ncaaf.html">[^\n]*?class="ca-date">)[^<]*',r'\g<1>',ca)
     (root/'complete-archive.html').write_bytes(ca.encode())
+    hints={}
     entries={}
     for group,body in re.findall(r'<h2>([^<]+)<span class="ca-count">.*?</h2>\s*<ul class="ca-list">(.*?)</ul>',ca,re.S):
         for link,row in re.findall(r'<li><a href="([^"]+)">(.*?)</li>',body,re.S):
             key=html.unescape(link).lstrip('/')
+            hints[key]=get('data-sport="([^"]+)',row)
             entries[key]=(clean(get('class="bl-label">(.*?)</span>',row)),get('class="ca-date">([0-9-]+)',row),group.strip(),get('(<span class="bl-desc">.*?</span>)',row))
     source=get(r'<ul class="ar">(.*?)</ul>',s)
     rows=re.findall(r'<li class="ar-row">(.*?)</li>',source,re.S)
@@ -54,7 +56,7 @@ def build(root):
         if not title or title.lower().startswith('page moved'):title=name
         if path=='ncaaf.html':d=''
         if d:calendar.fromisoformat(d)
-        league,kind,media=classify(key,title,g)
+        league,kind,media=classify(key,title,g,hints.get(key))
         values=[d[:4] or 'Undated',d[:7] or 'Undated',league,kind]
         for bucket,value in zip(options,values):bucket.add(value)
         label=esc(league+' · '+kind)

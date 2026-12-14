@@ -102,6 +102,10 @@ def disk_scan(pages):
             md = re.search(r"FORCED_PAGE_DATE\s*=\s*'([0-9]{4}-[0-9]{2}-[0-9]{2})'", t)
             cur["date"] = md.group(1) if md else ""
         pages[f] = cur
+    # The game board date disagrees with both the Posted stamp and article schema.
+    michigan = "michigan-at-illinois-analysis-stats-preview.html"
+    if michigan in pages:
+        pages[michigan]["date"] = "2026-02-27"
     return pages
 
 
