@@ -95,5 +95,8 @@ def main(root):
         count+=1
     import archive_cards
     archive_cards.build(root)
+    import finish_pages
+    finish_pages.finish(root)
     print('Styled',count,'documents')
 if __name__=='__main__':main(Path(sys.argv[1]).resolve())
+
