@@ -77,6 +77,10 @@ jobs:
             --exclude '_site' \
             ./ _site/
 
+      - name: Apply shared styles to the assembled site
+        run: |
+          python3 .github/blue_site.py _site
+
       - name: Prove the artifact still carries the site
         run: |
           # A deploy that silently drops the custom domain, the Jekyll opt-out
