@@ -8,7 +8,8 @@ function renderBlog(html) {
     for (const post of source.querySelectorAll('.blog-post[id]')) {
       const title = post.querySelector('h2')?.textContent.trim();
       const match = title?.match(/^(?:Free )?(NFL|NHL|NBA|MLB|NCAAF|NCAAB|Soccer) Picks?:\s*(.+)/i);
-      const date = post.id.match(/^post-\d{4}(\d\d)(\d\d)/);
+      const stamp=post.querySelector('.post-time')?.textContent.match(/(January|February|March|April|May|June|July|August|September|October|November|December) (\d{1,2})(?:st|nd|rd|th)?,? \d{4}/i);
+      const date = stamp ? ['',String(new Date(stamp[1]+' 1, 2000').getMonth()+1).padStart(2,'0'),stamp[2].padStart(2,'0')] : post.id.match(/^post-\d{4}(\d\d)(\d\d)/);
       if (!title || !date) continue;
       const row = document.createElement('a');
       row.href = 'blog.html#' + encodeURIComponent(post.id);

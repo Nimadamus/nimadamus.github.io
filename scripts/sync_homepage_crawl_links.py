@@ -269,17 +269,20 @@ def analysis_items(picks):
 
 
 def build_analysis_cards(items):
+    import json
+    with open(os.path.join(ROOT, ".github", "portfolio.json"), encoding="utf8") as stream:
+        portfolio = json.load(stream)
     cards = []
     for i, e in enumerate(items[:ANALYSIS_N]):
         sport = sport_from_page(e["page"])
         tag = "red" if sport == "MLB" else ("blue" if sport in ("NBA", "NFL") else "")
         tag_attr = f' tag {tag}'.strip() if tag else "tag"
-        img = ("" if "#" in e["page"] else og_image(e["page"])) or SPORT_FALLBACK_IMG.get(sport, "newlogo.png")
-        if os.path.isfile(os.path.join(ROOT, "arena", "night.webp")):
-            img, iw, ih = (("arena/court.webp", 760, 428) if sport in ("NBA", "NCAAB")
-                           else ("arena/night.webp", 2172, 724))
+        assigned = portfolio.get(e["page"].lstrip("/"))
+        if assigned:
+            img, iw, ih = assigned["src"], 760, 400
         else:
-            img, iw, ih = card_thumb(img)
+            # Assembly resolves a new article's inline credit or stops before upload.
+            img, iw, ih = ("", 0, 0)
         size_attr = f' width="{iw}" height="{ih}"' if iw and ih else ""
         title = e.get("title") or e["page"].replace(".html", "").replace("-", " ").title()
         blurb = title if len(title) < 120 else title[:117] + "..."

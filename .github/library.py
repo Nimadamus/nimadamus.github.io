@@ -1,22 +1,27 @@
 """Merge the existing directories without editing source articles or assigning guessed dates."""
+import editorial
 import re,json,collections,html
 from datetime import date as calendar
 from archive_cards import get,date,art,clean,esc,sport_hint
 from pathlib import Path
 def classify(key,title,group,hint):
-    text=key.replace('-',' ')+' '+title
+    text=key.split('#')[-1].replace('-',' ')+' '+title
     sport={'college football':'NCAAF','college basketball':'NCAAB','soccer':'Soccer','world cup':'Soccer','cfp':'NCAAF'}
     explicit=get(r'\b(ncaab|ncaaf|mlb|nhl|nfl|nba|college basketball|college football|soccer|world cup|cfp)\b',text).lower()
     league=sport.get(explicit,explicit.upper())
     if not league and group in ('NFL','NBA','NHL','MLB','NCAAF','NCAAB','Soccer'):league=group
     if 'handicapping-hub' in key:league='Multi-sport'
     if not league and hint in ('NBA','NHL','MLB','NCAAB','NFL','NCAAF'):league=hint
-    media=art('Soccer','') if league=='Soccer' else art((league+' '+title).strip(),'')
+    media=art('Soccer '+title,'',key) if league=='Soccer' else art((league+' '+title).strip(),'',key)
     league=league or get('data-sport="([^"]+)',media) or 'Other'
     kind=next((label for pattern,label in [(r'news','News'),(r'featured.game','Featured games'),(r'hub|tool|calculator|guide|history|record|odds.converter','Research'),(r'preview|prediction','Previews'),(r'pick|moneyline|team.total|run.line|puck.line|player.prop','Picks')] if re.search(pattern,text,re.I)),'Analysis')
     if group=='Daily picks':kind='Picks'
     if group=='Featured Games':kind=group
     return league,kind,media
+
+def detail(key,day):
+    rule=editorial.portfolio.dates.get(key)
+    return ' · '+rule[1].split(' · ')[1] if rule and rule[0]==day and ' · ' in rule[1] else ''
 
 def build(root):
     f=root/'archive.html'
@@ -24,7 +29,15 @@ def build(root):
     if 'id="bl-filters"' in s:return
     ca=(root/'complete-archive.html').read_bytes().decode()
     # A schedule endpoint is not a publication date on the rolling football page.
+    def dated(m):
+        key=html.unescape(m[2]).lstrip('/')
+        day=m[3]
+        label=editorial.date_label(key,day)
+        event=editorial.events.get(key)
+        if event and event!=day and label=='Published':label+=' · Game '+event
+        return m[1]+day+'</span>' if not day else m[1]+day+'</span><span class="bl-date-kind">'+label+detail(key,day)+'</span>'
     ca=re.sub(r'(<li><a href="ncaaf.html">[^\n]*?class="ca-date">)[^<]*',r'\g<1>',ca)
+    ca=re.sub(r'(<li><a href="([^"]+)">(?:(?!</li>).)*?class="ca-date">)([0-9-]*)</span>',dated,ca,flags=re.S)
     (root/'complete-archive.html').write_bytes(ca.encode())
     hints={}
     entries={}
@@ -61,6 +74,7 @@ def build(root):
         for bucket,value in zip(options,values):bucket.add(value)
         label=esc(league+' · '+kind)
         stamp='<time class="ar-date" datetime="'+d+'">'+d+'</time>' if d else ''
+        if stamp:stamp='<span class="bl-stamp">'+editorial.date_label(key,d)+' '+stamp+detail(key,d)+'</span>'
         cards.append((d,'<li class="ar-row" data-filter="'+esc('|'.join(values))+'"><a class="ar-link" href="'+esc(key)+'">'+media+'<span class="bl-copy"><span class="ar-tag">'+label+'</span><span class="ar-title">'+esc(title)+'</span>'+stamp+desc+'</span></a></li>'))
     cards.sort(key=lambda pair:pair[0],reverse=True)
     controls='<form id="bl-filters" role="search">'

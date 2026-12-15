@@ -9,6 +9,8 @@ def require(result,why):
     if not result:raise ValueError(why)
 
 def verify(root,assets):
+    import portfolio
+    portfolio.verify(assets)
     read=lambda name:(root/name).read_bytes().decode()
     blog=read('blog.html')
     listing=read('archive.html')
@@ -17,12 +19,14 @@ def verify(root,assets):
     rows=re.findall(r'<li class="ar-row" data-filter="([^"]+)"><a class="ar-link" href="([^"]+)">(.*?)</li>',listing,re.S)
     require(rows and len(rows)==listing.count('class="ar-row"'),'Archive markup or filters missing')
     seen={}
+    original={}
     days=[]
     for tags,key,content in rows:
         require(key not in seen,'Repeated destination '+key)
         seen[key]=(tags,content)
-        thumb=get(r'class="bl-photo"[^>]+src="/(arena/play-[a-z]+\.webp)"',content)
-        require(thumb and (assets/thumb).is_file(),'Thumbnail missing '+key)
+        require('/arena/play-' not in content and 'Research this matchup:' not in content,'Generic card '+key)
+        for src in re.findall(r'<img [^>]*src="([^"]+)"',content):
+            if src.startswith('/'):require((assets/src[1:]).is_file(),'Thumbnail missing '+key)
         stamp=get('datetime="([^"]+)',content)
         if stamp:days.append(stamp)
         require(tags.split('|')[:2]==[stamp[:4] or 'Undated',stamp[:7] or 'Undated'],'Archive date mismatch '+key)
@@ -35,17 +39,25 @@ def verify(root,assets):
     for i,match in enumerate(records[:4]):
         anchor,ymd=match.groups()
         key='blog.html#'+anchor
-        day=datetime.strptime(ymd,'%Y%m%d').date()
-        require(day<=today and (not graph or day.isoformat()<graph[-1]['datePublished']),'Duplicate, future or unordered day '+anchor)
         body=blog[match.end():records[i+1].start() if i+1<len(records) else len(blog)]
+        stamp=date(clean(get('class="post-time">(.*?)</div>',body)))
+        require(stamp,'Missing posting date '+anchor)
+        day=datetime.fromisoformat(stamp).date()
+        require(day<=today and (not graph or day.isoformat()<=graph[-1]['datePublished']),'Future or unordered day '+anchor)
         title=clean(get(r'<h2\b[^>]*>(.*?)</h2>',body))
         require(title and day.isoformat()==date(clean(get('class="post-time">(.*?)</div>',body))),'Unverified display date '+anchor)
         require(blog.count('id="'+anchor+'"')==1 and key in seen and 'href="'+key+'"' in full and 'href="'+key+'"' in home,'Missing or duplicated latest pick '+anchor)
         tags,card=seen[key]
         league=get(r'^(?:Free )?(NFL|NBA|NHL|MLB|NCAAB|NCAAF|Soccer) Picks?:',title)
         require(league and tags.lower().endswith('|'+league.lower()+'|picks') and 'datetime="'+day.isoformat()+'"' in card,'Wrong archive or sport '+key)
-        image=get('src="/(arena/play-[a-z]+.webp)"',card)
-        require(image and 'stadium' not in image,'Generic latest article art '+anchor)
+        image=get(r'class="bl-photo"[^>]*src="([^"]+)"',card)
+        if image:
+            require(image not in original and (image.lstrip('/') in body or portfolio.lookup(key)['src']==image),'Repeated or unrelated latest article image '+anchor)
+            original[image]=key
+        else:
+            require('class="bl-team"' in card and not re.search(r'<img[^>]+src="/?images/',body),'Missing latest article image '+anchor)
+        # Keep the pre-existing structured share image independent of the visible thumbnail.
+        image='arena/play-'+{'NFL':'football','NCAAF':'football','NBA':'basketball','NCAAB':'basketball','MLB':'baseball','NHL':'hockey','Soccer':'soccer'}[league]+'.webp'
         graph.append({'@type':'BlogPosting','@id':origin+key,'url':origin+key,'headline':title,'datePublished':day.isoformat(),'image':origin+image,'articleSection':league})
     for f in root.rglob('*.html'):
         b=f.read_bytes()

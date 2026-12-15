@@ -9,15 +9,23 @@
  function repair(img) {
    if (!(img instanceof HTMLImageElement)) return;
    if (img.closest('.bl-art')) { const box=img.closest('.bl-art');
-     img.remove();
-     if(!box.querySelector('img') && !box.dataset.retried) {
-       box.dataset.retried='true';
-       const icon=new Image();
-       icon.className=box.dataset.sport?'bl-team':'bl-photo';
-       icon.alt='';
-       icon.src='/arena/'+(box.dataset.sport || 'bowl')+'.svg';
-       box.prepend(icon);
+     if (img.dataset.backup) {
+       const backup = img.dataset.backup;
+       delete img.dataset.backup;
+       img.src = backup;
+       return;
      }
+     if (img.dataset.marks && !box.querySelector('.bl-team')) {
+       for (const url of img.dataset.marks.split(' ')) {
+         const mark=new Image();
+         mark.className='bl-team';
+         mark.alt='';
+         mark.src=url;
+         box.insertBefore(mark,img);
+       }
+     }
+     img.remove();
+     if (!box.querySelector('img')) box.remove();
      return; }
    if (!img.closest('article,.news-post,.blog-post,.game-card,.post-content,main')) return;
    const label=document.createElement('span');

@@ -60,3 +60,21 @@ html body .ar .ar-row[hidden]{display:none!important}
 #bl-filters output{flex-basis:100%;color:#bbdfff;text-align:left}
 html body .ar-row .ar-title{font:750 19px/1.3 system-ui;color:#effaff}
 html body .ar-row time.ar-date{color:#92dfff;font:600 14px/1.4 system-ui}
+
+html body .bl-art{background:#092039}
+html body .bl-art .bl-price{order:1;flex:none;border-radius:50%;height:54px;width:54px;display:grid;place-items:center;font:800 15px system-ui;color:#fff;background:radial-gradient(circle,#071d38 58%,transparent 60%),conic-gradient(#027bb9 var(--rate),#8ba9bf 0)}
+html body .bl-art:has(.bl-price) img:nth-child(2){order:2}
+html body .bl-art:has(.bl-price) img.bl-team{max-width:30%}
+html body .bl-art .bl-photo[src*="/arena/editorial/"]{object-fit:contain!important;background:#081d35}
+
+html body .bl-art:has(.bl-team):not(:has(.bl-photo)){background:radial-gradient(ellipse at 50% 130%,#fff,#bbd3e9 80%);gap:3%;padding-inline:4%}
+html body .bl-art:has(.bl-team) img.bl-team{min-width:0;max-width:42%;flex-shrink:1;filter:drop-shadow(0 5px 4px #06122138)}
+html body .bl-art:has(.bl-team:nth-child(3)) img.bl-team{max-width:22%}
+html body .bl-art .bl-photo[src*="/images/og/"]{object-fit:contain!important;object-position:center!important;background:#050505}
+html body .ca-list>li>.ca-date{margin:auto 20px 0!important}
+html body .bl-date-kind{display:block;margin:1px 20px 16px;color:#a4bed8;font:12px/1.4 system-ui}
+html body .bl-stamp{font:13px/1.5 system-ui;color:#a4bed8}
+
+html body .bl-art:has(.bl-photo) .bl-price{position:absolute;right:10px;top:9px;width:42px;height:42px;font-size:12px}
+/* Keep chart labels clear of the photo overlay. */
+html body .bl-art img[src$=".svg"] + small{display:none}
