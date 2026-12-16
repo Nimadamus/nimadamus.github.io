@@ -78,3 +78,18 @@ html body .bl-stamp{font:13px/1.5 system-ui;color:#a4bed8}
 html body .bl-art:has(.bl-photo) .bl-price{position:absolute;right:10px;top:9px;width:42px;height:42px;font-size:12px}
 /* Keep chart labels clear of the photo overlay. */
 html body .bl-art img[src$=".svg"] + small{display:none}
+/* Match the intrinsic cover dimensions, including at narrow grid widths. */
+html body .ca-list .bl-art{width:100%;height:auto!important;aspect-ratio:19/10;box-sizing:content-box}
+html body .ca-list .bl-art:after{display:none}
+html body .ca-list .bl-art img.bl-photo{object-fit:contain!important;object-position:center!important}
+html body .ca-list .bl-art[data-photo]{container-type:inline-size;background:linear-gradient(135deg,var(--ink),#031023);overflow:hidden}
+html body .ca-list .bl-art[data-photo] img.bl-photo{object-fit:cover!important;object-position:50% 33%!important;z-index:0}
+html body .ca-list .bl-art[data-photo] em{position:absolute;inset:auto 0 0;padding:15% 5% 4%;background:linear-gradient(transparent,#01091aed);color:white;font:900 5.8cqw/1.06 Arial,sans-serif;text-transform:uppercase;letter-spacing:-.04em;text-shadow:0 1px 5px #0007;z-index:2}
+html body .ca-list .bl-art[data-photo] i{font:700 3.15cqw/1.4 Arial,sans-serif;letter-spacing:.08em;color:#d2efff;display:block;margin-bottom:1.3cqw}
+html body .ca-list [data-photo="duel"] img.bl-photo{width:54%!important;clip-path:polygon(0 0,100% 0,86% 100%,0 100%)}
+html body .ca-list [data-photo="duel"] img.bl-photo+img.bl-photo{left:46.5%;clip-path:polygon(14% 0,100% 0,100% 100%,0 100%)}
+html body .ca-list [data-photo="west"] img.bl-photo,html body .ca-list [data-photo="east"] img.bl-photo{width:56%!important;left:44%;clip-path:polygon(14% 0,100% 0,100% 100%,0 100%)}
+html body .ca-list [data-photo="east"] img.bl-photo{left:0;clip-path:polygon(0 0,100% 0,86% 100%,0 100%)}
+html body .ca-list .bl-art:is([data-photo="west"],[data-photo="east"]) em{inset:0 auto 0 0;width:47%;box-sizing:border-box;display:flex;justify-content:center;flex-direction:column;background:none;padding:0 1% 0 4%;font-size:5.1cqw;overflow-wrap:anywhere}
+html body .ca-list .bl-art[data-photo="east"] em{left:52%;padding:0 3% 0 0}
+html body .ca-list .bl-art[data-photo="caption"] em{background:linear-gradient(90deg,#030e22ed,transparent);inset:0 0 0 0;padding:2% 4%;display:flex;flex-direction:column;justify-content:flex-end}

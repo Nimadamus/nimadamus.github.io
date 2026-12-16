@@ -113,6 +113,14 @@ def verify(root):
         cards=re.findall(r'<span class="bl-art" data-story="([^"]+)"[^>]*>(.*?)</span>',s,re.S)
         if len(cards)!=s.count('class="bl-art"'):
             raise ValueError('Unassigned thumbnail '+f.name)
+        if f.name=='complete-archive.html':
+            import covers, press
+            press.validate(root)
+            covers.render(root,s,check=True)
+            if any(' title="' in body for _,body in cards) and 'class="bl-credits"' not in s:
+                raise ValueError('Missing archive photo credits')
+            count+=len(cards)
+            continue
         for key,body in cards:
             if not image(key) or image(key) not in body or body.count('<img ')!=1 or 'srcset=' in body:
                 raise ValueError('Unexpected thumbnail '+key)
@@ -122,10 +130,6 @@ def verify(root):
         for key,body in re.findall(r'<a class="(?:ar-link|bl-story|article-card[^"]*)"[^>]*href="([^"]+)"[^>]*>(.*?)</a>',s,re.S):
             if key.lstrip('/') not in redirects and (not image(key) or image(key) not in body):
                 raise ValueError('Image and destination disagree '+key)
-        if f.name=='complete-archive.html':
-            for key,body in re.findall(r'<li><a href="([^"]+)">(.*?)</a><span class="ca-date">',s,re.S):
-                if not image(key) or image(key) not in body:
-                    raise ValueError('Incomplete archive image '+key)
     if not count:
         raise ValueError('Archive artwork missing')
     print(count,'assigned card images verified')

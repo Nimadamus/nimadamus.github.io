@@ -194,6 +194,10 @@ def build(root):
         f.write_bytes(s.encode())
     import library
     if (root/'archive.html').exists():library.build(root)
+    archive=root/'complete-archive.html'
+    if archive.exists():
+        import covers
+        archive.write_bytes(covers.render(root,archive.read_bytes().decode()).encode())
     editorial.home(root)
     editorial.portfolio.credits(root)
     print('Archive templates',len(pages),'dated picks',len(picks))
