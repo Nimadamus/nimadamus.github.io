@@ -121,8 +121,17 @@ def main():
         print("Fix: python scripts/sync_homepage_crawl_links.py")
         return 1
     newest = max(times)
+    # The daily analysis has posted to blog.html since Sep 2026, so the newest post there counts too. Without this the
+    # frozen homepage cards blocked every new article once the last card was 10 days old (Dec 24 2026).
+    for d in re.findall(r'id="post-(\d{8})-', read(os.path.join(ROOT, "blog.html"))):
+        try:
+            posted = datetime.datetime.strptime(d, "%Y%m%d").date()
+        except ValueError:
+            continue
+        if newest < posted <= today:
+            newest = posted
     if (today - newest).days > 10:
-        print(f"[FAILED] Latest Analysis newest card is {newest.isoformat()} (>{10} days old).")
+        print(f"[FAILED] Newest analysis (homepage cards and blog.html) is {newest.isoformat()} (>{10} days old).")
         print("Fix: python scripts/sync_homepage_crawl_links.py")
         return 1
 
