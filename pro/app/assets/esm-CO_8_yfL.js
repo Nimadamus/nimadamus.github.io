@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/web-DHjK3Fyu.js","assets/dist-BMdNGvPH.js"])))=>i.map(i=>d[i]);
+import{t as e}from"./preload-helper-BNti-hmy.js";import{n as t}from"./dist-BMdNGvPH.js";var n=t(`Network`,{web:()=>e(()=>import(`./web-DHjK3Fyu.js`).then(e=>new e.NetworkWeb),__vite__mapDeps([0,1]))});export{n as Network};

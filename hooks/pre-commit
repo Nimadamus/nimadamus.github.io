@@ -549,6 +549,11 @@ fi
 SPORT_HTML=$(echo "$STAGED_HTML" | grep -iE '(-(nba|nhl|mlb|soccer|ncaab|ncaaf|nfl|college-basketball)([-.]|$))|(-pick[s]?[-.])|^(nba|nhl|mlb|soccer|nfl|ncaaf)\.html$|previews\.html$' || true)
 if [ -n "$SPORT_HTML" ]; then
     echo ""
+    # BetLegend Pro matchup link on staged preview pages (never blocks a commit).
+    PRO_PREVIEWS=$(echo "$SPORT_HTML" | grep -E '^[^/]*preview[^/]*\.html$' | grep -vE 'previews\.html$' || true)
+    if [ -n "$PRO_PREVIEWS" ]; then
+        python scripts/pro_finder_links.py $PRO_PREVIEWS && git add $PRO_PREVIEWS || true
+    fi
     echo "Sport/preview/pick page staged - regenerating calendars (scripts/sync_calendars.py)..."
     python scripts/sync_calendars.py >/dev/null 2>&1
     SYNC_RESULT=$?

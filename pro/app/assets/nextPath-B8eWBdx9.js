@@ -1,0 +1,1 @@
+function e(e,t=`/dashboard`){return!e||!/^\/(?![/\\])/.test(e)?t:e}function t(t,n){let r=e(n??null,``);return!r||r===`/`||r===`/dashboard`?t:`${t}?next=${encodeURIComponent(r)}`}export{t as n,e as t};

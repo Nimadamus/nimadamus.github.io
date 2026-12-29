@@ -239,6 +239,8 @@ def is_public_html(path: Path) -> bool:
 def url_for(rel: str) -> str:
     if rel == "index.html":
         return BASE_URL + "/"
+    if rel.startswith("pro/") and rel.endswith("/index.html"):
+        return BASE_URL + "/" + rel[: -len("index.html")]  # these pages declare the folder address
     return BASE_URL + "/" + rel
 
 

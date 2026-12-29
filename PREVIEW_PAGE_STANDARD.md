@@ -77,6 +77,9 @@ In order, none optional unless marked:
      g. Final Lean / Pick - ONLY on pick pages when a real graded pick exists.
         Featured Game pages are analysis-only: no picks, ever.
      h. Final Thoughts
+     h2. BetLegend Pro matchup link (NFL, NBA, NHL, MLB only): the PRO-FINDER block in
+        the template. The pre-commit hook rebuilds it with `scripts/pro_finder_links.py`;
+        delete it on soccer and college pages. Check: `scripts/validate_pro_finder_links.py`.
      i. FAQ (`faq-item` blocks mirroring the FAQPage schema)
    - `div.related-links` block: sport preview hub, sport monthly archive,
      sport records page, handicapping hub (4 links minimum).

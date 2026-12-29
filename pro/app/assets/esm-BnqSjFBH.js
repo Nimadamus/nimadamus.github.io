@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/web-vYtHz_MA.js","assets/dist-BMdNGvPH.js"])))=>i.map(i=>d[i]);
+import{t as e}from"./preload-helper-BNti-hmy.js";import{n as t}from"./dist-BMdNGvPH.js";var n=t(`App`,{web:()=>e(()=>import(`./web-vYtHz_MA.js`).then(e=>new e.AppWeb),__vite__mapDeps([0,1]))});export{n as App};

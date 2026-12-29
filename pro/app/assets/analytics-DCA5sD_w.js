@@ -1,0 +1,1 @@
+var e={finderOpen:`guest_finder_open`,reportRun:`guest_report_run`,copyLink:`guest_copy_link`,shareCard:`guest_share_card`,signupClick:`guest_signup_click`,upgradeClick:`pro_upgrade_click`};function t(t,n={}){if(!e)return;let r=window.gtag;if(typeof r==`function`)try{r(`event`,e[t],n)}catch{}}export{t};
