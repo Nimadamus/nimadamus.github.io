@@ -28,6 +28,17 @@ class Guard(unittest.TestCase):
             trial=dict(credit=record['credit'].copy())
             trial['credit'][i]=value
             self.assertFalse(p.cleared(trial))
+    def test_credit_with_comma(self):
+        (self.root/'images').mkdir()
+        (self.root/'images/sample.jpg').write_bytes(bytes.fromhex('ffd8ff'))
+        body = '<img src="images/sample.jpg"><p>Photo: Example, USA, <a href="https://commons.wikimedia.org/wiki/File:Sample.jpg">Sample</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0">CC BY-SA 2.0</a></p>'
+        with patch.object(p, 'automatic', {}):
+            p.inherit(self.root,'sample',body)
+            self.assertEqual(p.automatic['sample']['credit'][0], 'Example, USA')
+            self.assertTrue(p.cleared(p.automatic['sample']))
+            p.inherit(self.root,'bad',body.replace('CC BY-SA','CC BY'))
+            self.assertNotIn('bad',p.automatic)
+
     def test_clean(self):
         p.verify(self.root)
     def test_regressions(self):

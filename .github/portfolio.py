@@ -30,7 +30,7 @@ def credit(r):
     if not r.get('credit'):
         return ''
     author, license_name, license_url, source = r['credit']
-    return ' · '.join([author, license_name, license_url, source, 'Resized or cropped under the indicated license'])
+    return ' Â· '.join([author, license_name, license_url, source, 'Resized or cropped under the indicated license'])
 
 def image(key):
     row = lookup(key)
@@ -57,7 +57,7 @@ def credits(root):
 def inherit(root,key,body):
     """A new local photo may inherit its immediately adjacent article credit."""
     if lookup(key) or 'commons.wikimedia.org/wiki/File:' not in body:return
-    match=re.search(r'<img\b[^>]*\ssrc="/?(images/[\w.-]+\.(?:jpg|jpeg|webp|png))"[^>]*>\s*<p[^>]*>\s*Photo:\s*([^<,\n]+),\s*<a href="(https://commons.wikimedia.org/wiki/File:[^"]+)"[^>]*>[^<]+</a>,\s*<a href="(https?://creativecommons.org/(?:licenses/by(?:-sa)?/[234]\.0|publicdomain/zero/1\.0)(?:/deed\.en|/)?)"[^>]*>([^<]+)</a>',body)
+    match=re.search(r'<img\b[^>]*\ssrc="/?(images/[\w.-]+\.(?:jpg|jpeg|webp|png))"[^>]*>\s*<p[^>]*>\s*Photo:\s*([^<\r\n]+?),\s*<a href="(https://commons.wikimedia.org/wiki/File:[^"]+)"[^>]*>[^<]+</a>,\s*<a href="(https?://creativecommons.org/(?:licenses/by(?:-sa)?/[234]\.0|publicdomain/zero/1\.0)(?:/deed\.en|/)?)"[^>]*>([^<]+)</a>',body)
     if not match:return
     src,author,source,license_url,label=map(html.unescape,match.groups())
     license_url=license_url.replace('http://','https://')
