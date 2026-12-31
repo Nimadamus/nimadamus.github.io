@@ -30,7 +30,7 @@ def credit(r):
     if not r.get('credit'):
         return ''
     author, license_name, license_url, source = r['credit']
-    return ' Â· '.join([author, license_name, license_url, source, 'Resized or cropped under the indicated license'])
+    return ' · '.join([author, license_name, license_url, source, 'Resized or cropped under the indicated license'])
 
 def image(key):
     row = lookup(key)
